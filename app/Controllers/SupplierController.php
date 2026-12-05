@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\OrderStatusHistoryModel;
+use App\Models\ProductModel;
+use App\Models\SupplyOrderModel;
+
+class SupplierController extends BaseController
+{
+    public function dashboard()
+    {
+        $userId = (int) session()->get('user_id');
+        $productModel = new ProductModel();
+        $orderModel = new SupplyOrderModel();
+
+        $totalProducts = $productModel->where('supplier_id', $userId)->where('status', 'active')->countAllResults();
+        $pendingOrders = $orderModel->where('supplier_id', $userId)->where('status', 'menunggu_konfirmasi')->countAllResults();
+        $totalOrders = $orderModel->where('supplier_id', $userId)->countAllResults();
+        $recentOrders = $orderModel->select('supply_orders.*, users.nama_lengkap as buyer_name')
+            ->join('users', 'users.id = supply_orders.buyer_id')
+            ->where('supply_orders.supplier_id', $userId)
+            ->orderBy('supply_orders.created_at', 'DESC')
+            ->limit(5)
+            ->findAll();
+
+        return view('supplier/dashboard', [
+            'title'         => 'Dashboard Supplier',
+            'subtitle'      => 'Ringkasan katalog saprotan dan pesanan masuk',
+            'totalProducts' => $totalProducts,
+            'pendingOrders' => $pendingOrders,
+            'totalOrders'   => $totalOrders,
+            'recentOrders'  => $recentOrders,
+        ]);
+    }
+
+    public function katalog()
+    {
+        $userId = (int) session()->get('user_id');
+        $products = (new ProductModel())->where('supplier_id', $userId)->orderBy('created_at', 'DESC')->findAll();
+
+        return view('supplier/katalog', [
+            'title'    => 'Katalog Produk Saprotan',
+            'subtitle' => 'Kelola produk, harga, dan ketersediaan stok',
+            'products' => $products,
+        ]);
+    }
+
+    public function storeProduct()
+    {
+        $userId = (int) session()->get('user_id');
+        $rules = [
+            'name'     => 'required|min_length[2]|max_length[150]',
+            'category' => 'required|max_length[50]',
+            'price'    => 'required|decimal|greater_than[0]',
+            'unit'     => 'required|max_length[20]',
+            'stock'    => 'required|decimal|greater_than_equal_to[0]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        (new ProductModel())->insert([
+            'supplier_id' => $userId,
+            'name'        => trim((string) $this->request->getPost('name')),
+            'category'    => trim((string) $this->request->getPost('category')),
+            'description' => trim((string) $this->request->getPost('description')),
+            'price'       => (float) $this->request->getPost('price'),
+            'unit'        => trim((string) $this->request->getPost('unit')),
+            'stock'       => (float) $this->request->getPost('stock'),
+            'status'      => 'active',
+        ]);
+
+        return redirect()->to('/supplier/katalog')->with('success', 'Produk berhasil ditambahkan ke katalog.');
+    }
+
+    public function updateProduct(int $id)
+    {
+        $userId = (int) session()->get('user_id');
+        $productModel = new ProductModel();
+        $product = $productModel->where('id', $id)->where('supplier_id', $userId)->first();
+
+        if (! $product) {
+            return redirect()->to('/supplier/katalog')->with('error', 'Produk tidak ditemukan.');
+        }
+
+        $price = (float) $this->request->getPost('price');
+        $stock = (float) $this->request->getPost('stock');
+        $status = (string) $this->request->getPost('status');
+
+        if ($price <= 0 || $stock < 0 || ! in_array($status, ['active', 'inactive'], true)) {
+            return redirect()->back()->with('error', 'Data pembaruan produk tidak valid.');
+        }
+
+        $productModel->update($id, [
+            'price'  => $price,
+            'stock'  => $stock,
+            'status' => $status,
+        ]);
+
+        return redirect()->to('/supplier/katalog')->with('success', 'Harga dan stok produk berhasil diperbarui.');
+    }
+
+    public function pesanan()
+    {
+        $userId = (int) session()->get('user_id');
+        $orders = (new SupplyOrderModel())->select('supply_orders.*, users.nama_lengkap as buyer_name')
+            ->join('users', 'users.id = supply_orders.buyer_id')
+            ->where('supply_orders.supplier_id', $userId)
+            ->orderBy('supply_orders.created_at', 'DESC')
+            ->findAll();
+
+        return view('supplier/pesanan', [
+            'title'    => 'Pesanan Masuk',
+            'subtitle' => 'Kelola dan perbarui status pemenuhan pesanan',
+            'orders'   => $orders,
+        ]);
+    }
+
+    public function updateOrderStatus(int $orderId)
+    {
+        $userId = (int) session()->get('user_id');
+        $newStatus = (string) $this->request->getPost('status');
+        $allowed = ['dikonfirmasi', 'diproses', 'selesai', 'ditolak'];
+
+        if (! in_array($newStatus, $allowed, true)) {
+            return redirect()->back()->with('error', 'Status tidak valid.');
+        }
+
+        $orderModel = new SupplyOrderModel();
+        $order = $orderModel->where('id', $orderId)->where('supplier_id', $userId)->first();
+
+        if (! $order) {
+            return redirect()->back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        $oldStatus = $order['status'];
+        $orderModel->update($orderId, ['status' => $newStatus]);
+
+        (new OrderStatusHistoryModel())->insert([
+            'order_type' => 'supply',
+            'order_id'   => $orderId,
+            'old_status' => $oldStatus,
+            'new_status' => $newStatus,
+            'changed_by' => $userId,
+            'notes'      => 'Diperbarui oleh supplier',
+        ]);
+
+        return redirect()->to('/supplier/pesanan')->with('success', 'Status pesanan berhasil diperbarui.');
+    }
+}

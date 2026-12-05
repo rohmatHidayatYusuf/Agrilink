@@ -5,4 +5,61 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-$routes->get('/', 'Home::index');
+$routes->get('/', 'AuthController::login');
+$routes->get('login', 'AuthController::login');
+$routes->post('login', 'AuthController::attemptLogin');
+$routes->get('demo-login/(:alpha)', 'AuthController::quickLogin/$1');
+$routes->get('register', 'AuthController::register');
+$routes->post('register', 'AuthController::attemptRegister');
+$routes->get('logout', 'AuthController::logout');
+
+$routes->group('', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('profile', 'AuthController::profile');
+    $routes->post('profile', 'AuthController::updateProfile');
+});
+
+$routes->group('petani', ['filter' => 'role:petani'], static function ($routes) {
+    $routes->get('dashboard', 'PetaniController::dashboard');
+    $routes->get('lahan', 'PetaniController::lahan');
+    $routes->post('lahan/store', 'PetaniController::storeLahan');
+    $routes->post('lahan/archive/(:num)', 'PetaniController::archiveLahan/$1');
+    $routes->post('rencana/store', 'PetaniController::storeRencana');
+    $routes->get('estimasi', 'PetaniController::estimasi');
+    $routes->post('estimasi/store', 'PetaniController::storeEstimasi');
+    $routes->post('estimasi/(:num)/item', 'PetaniController::addEstimasiItem/$1');
+    $routes->get('saprotan', 'PetaniController::saprotan');
+    $routes->post('saprotan/order', 'PetaniController::orderSaprotan');
+    $routes->get('panen', 'PetaniController::panen');
+    $routes->post('panen/store', 'PetaniController::storePanen');
+    $routes->get('pasar', 'PetaniController::pasar');
+    $routes->post('pasar/store', 'PetaniController::storeListing');
+    $routes->get('pesanan', 'PetaniController::pesanan');
+    $routes->post('pesanan/sales/(:num)/status', 'PetaniController::updateSalesOrderStatus/$1');
+    $routes->get('langganan', 'PetaniController::langganan');
+    $routes->post('langganan/subscribe/(:num)', 'PetaniController::subscribe/$1');
+});
+
+$routes->group('supplier', ['filter' => 'role:supplier'], static function ($routes) {
+    $routes->get('dashboard', 'SupplierController::dashboard');
+    $routes->get('katalog', 'SupplierController::katalog');
+    $routes->post('katalog/store', 'SupplierController::storeProduct');
+    $routes->post('katalog/update/(:num)', 'SupplierController::updateProduct/$1');
+    $routes->get('pesanan', 'SupplierController::pesanan');
+    $routes->post('pesanan/(:num)/status', 'SupplierController::updateOrderStatus/$1');
+});
+
+$routes->group('buyer', ['filter' => 'role:buyer'], static function ($routes) {
+    $routes->get('dashboard', 'BuyerController::dashboard');
+    $routes->get('katalog', 'BuyerController::katalog');
+    $routes->post('katalog/order', 'BuyerController::placeOrder');
+    $routes->get('pesanan', 'BuyerController::pesanan');
+});
+
+$routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {
+    $routes->get('dashboard', 'AdminController::dashboard');
+    $routes->get('users', 'AdminController::users');
+    $routes->post('users/toggle/(:num)', 'AdminController::toggleUserStatus/$1');
+    $routes->get('moderasi', 'AdminController::moderasi');
+    $routes->post('moderasi/(:alpha)/(:num)', 'AdminController::moderateItem/$1/$2');
+    $routes->get('audit', 'AdminController::audit');
+});
