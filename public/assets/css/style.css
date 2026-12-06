@@ -361,16 +361,22 @@ a:hover {
 
 /* TOP HEADER */
 .top-header {
-  height: var(--header-height);
+  /* height: var(--header-height); */
+  box-sizing: border-box;
+
   background: #ffffff;
   border-bottom: 1px solid var(--slate-200);
-  padding: 0 2rem;
+  padding: 10px 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
   top: 0;
   z-index: 90;
+}
+
+.top-header>div {
+  transform: translateY(5px);
 }
 
 .header-left {
