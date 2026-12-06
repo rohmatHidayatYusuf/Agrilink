@@ -17,7 +17,7 @@
     <main class="app-main">
       <?= view('partials/header', ['title' => $title ?? 'Dashboard', 'subtitle' => $subtitle ?? '']) ?>
 
-      <div class="app-content">
+      <div class="page-container">
         <?= view('partials/alerts') ?>
         <?= $this->renderSection('content') ?>
       </div>

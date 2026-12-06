@@ -1,16 +1,16 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Penawaran Hasil Tani Aktif</span></div>
-    <div class="kpi-value"><?= esc($activeListings) ?></div>
-    <div class="kpi-meta">Siap dipesan di katalog</div>
+<div class="stats-grid">
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Penawaran Hasil Tani Aktif</span></div>
+    <div class="metric-value"><?= esc($activeListings) ?></div>
+    <div class="metric-sub">Siap dipesan di katalog</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Total Pesanan Saya</span></div>
-    <div class="kpi-value"><?= esc($totalOrders) ?></div>
-    <div class="kpi-meta">Riwayat pembelian</div>
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Total Pesanan Saya</span></div>
+    <div class="metric-value"><?= esc($totalOrders) ?></div>
+    <div class="metric-sub">Riwayat pembelian</div>
   </div>
 </div>
 

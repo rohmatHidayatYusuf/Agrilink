@@ -1,21 +1,21 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Total Pengguna</span></div>
-    <div class="kpi-value"><?= esc($totalUsers) ?></div>
-    <div class="kpi-meta">Terdaftar di sistem</div>
+<div class="stats-grid">
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Total Pengguna</span></div>
+    <div class="metric-value"><?= esc($totalUsers) ?></div>
+    <div class="metric-sub">Terdaftar di sistem</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Transaksi Saprotan</span></div>
-    <div class="kpi-value"><?= esc($totalSupplyOrders) ?></div>
-    <div class="kpi-meta">Pesanan ke supplier</div>
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Transaksi Saprotan</span></div>
+    <div class="metric-value"><?= esc($totalSupplyOrders) ?></div>
+    <div class="metric-sub">Pesanan ke supplier</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Transaksi Hasil Tani</span></div>
-    <div class="kpi-value"><?= esc($totalSalesOrders) ?></div>
-    <div class="kpi-meta">Pesanan buyer ke petani</div>
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Transaksi Hasil Tani</span></div>
+    <div class="metric-value"><?= esc($totalSalesOrders) ?></div>
+    <div class="metric-sub">Pesanan buyer ke petani</div>
   </div>
 </div>
 

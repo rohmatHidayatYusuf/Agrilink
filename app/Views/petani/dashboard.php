@@ -1,53 +1,53 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <div class="kpi-header">
-      <span class="kpi-label">Total Lahan Aktif</span>
-      <div class="kpi-icon-box primary">
+<div class="stats-grid">
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-label">Total Lahan Aktif</span>
+      <div class="metric-icon-wrap primary">
         <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
       </div>
     </div>
-    <div class="kpi-value"><?= esc($totalFarms) ?></div>
-    <div class="kpi-meta">Profil lahan terdaftar</div>
+    <div class="metric-value"><?= esc($totalFarms) ?></div>
+    <div class="metric-sub">Profil lahan terdaftar</div>
   </div>
 
-  <div class="kpi-card">
-    <div class="kpi-header">
-      <span class="kpi-label">Rencana Tanam Aktif</span>
-      <div class="kpi-icon-box info">
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-label">Rencana Tanam Aktif</span>
+      <div class="metric-icon-wrap info">
         <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
       </div>
     </div>
-    <div class="kpi-value"><?= esc($activePlans) ?></div>
-    <div class="kpi-meta">Sedang berjalan</div>
+    <div class="metric-value"><?= esc($activePlans) ?></div>
+    <div class="metric-sub">Sedang berjalan</div>
   </div>
 
-  <div class="kpi-card">
-    <div class="kpi-header">
-      <span class="kpi-label">Total Hasil Panen</span>
-      <div class="kpi-icon-box success">
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-label">Total Hasil Panen</span>
+      <div class="metric-icon-wrap success">
         <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
       </div>
     </div>
-    <div class="kpi-value"><?= number_format((float) $totalHarvest, 0, ',', '.') ?> <span style="font-size: 0.9rem; font-weight: 500;">kg</span></div>
-    <div class="kpi-meta">Akumulasi produksi</div>
+    <div class="metric-value"><?= number_format((float) $totalHarvest, 0, ',', '.') ?> <span style="font-size: 0.9rem; font-weight: 500;">kg</span></div>
+    <div class="metric-sub">Akumulasi produksi</div>
   </div>
 
-  <div class="kpi-card">
-    <div class="kpi-header">
-      <span class="kpi-label">Penawaran Aktif</span>
-      <div class="kpi-icon-box warning">
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-label">Penawaran Aktif</span>
+      <div class="metric-icon-wrap warning">
         <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       </div>
     </div>
-    <div class="kpi-value"><?= esc($activeListings) ?></div>
-    <div class="kpi-meta">Tampil di Pasar Hasil Tani</div>
+    <div class="metric-value"><?= esc($activeListings) ?></div>
+    <div class="metric-sub">Tampil di Pasar Hasil Tani</div>
   </div>
 </div>
 
-<div class="dashboard-grid-2" style="margin-top: 1.5rem;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem; margin-top: 1.5rem;">
   <div class="card">
     <div class="card-header">
       <h3>Rencana Penanaman Terbaru</h3>

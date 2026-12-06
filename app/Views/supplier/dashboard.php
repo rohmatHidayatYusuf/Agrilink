@@ -1,21 +1,21 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Produk Aktif</span></div>
-    <div class="kpi-value"><?= esc($totalProducts) ?></div>
-    <div class="kpi-meta">Tersedia di Marketplace</div>
+<div class="stats-grid">
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Produk Aktif</span></div>
+    <div class="metric-value"><?= esc($totalProducts) ?></div>
+    <div class="metric-sub">Tersedia di Marketplace</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Menunggu Konfirmasi</span></div>
-    <div class="kpi-value"><?= esc($pendingOrders) ?></div>
-    <div class="kpi-meta">Perlu segera diproses</div>
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Menunggu Konfirmasi</span></div>
+    <div class="metric-value"><?= esc($pendingOrders) ?></div>
+    <div class="metric-sub">Perlu segera diproses</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-header"><span class="kpi-label">Total Pesanan</span></div>
-    <div class="kpi-value"><?= esc($totalOrders) ?></div>
-    <div class="kpi-meta">Semua transaksi</div>
+  <div class="metric-card">
+    <div class="metric-header"><span class="metric-label">Total Pesanan</span></div>
+    <div class="metric-value"><?= esc($totalOrders) ?></div>
+    <div class="metric-sub">Semua transaksi</div>
   </div>
 </div>
 
