@@ -36,6 +36,12 @@
           <form action="<?= base_url('petani/saprotan/order') ?>" method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="product_id" value="<?= esc($prod['id']) ?>">
+            <select name="estimate_id" class="form-control" style="margin-bottom: 0.5rem; font-size: 0.8rem;">
+              <option value="">-- Alokasi Lahan / Estimasi (Opsional) --</option>
+              <?php foreach ($estimates ?? [] as $est): ?>
+                <option value="<?= esc($est['id']) ?>"><?= esc($est['farm_name']) ?> — <?= esc($est['commodity']) ?></option>
+              <?php endforeach; ?>
+            </select>
             <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
               <input type="number" step="0.01" min="0.01" max="<?= esc($prod['stock']) ?>" name="quantity" class="form-control" placeholder="Jumlah" required>
             </div>

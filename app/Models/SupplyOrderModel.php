@@ -14,6 +14,7 @@ class SupplyOrderModel extends Model
         'order_number',
         'buyer_id',
         'supplier_id',
+        'estimate_id',
         'subtotal',
         'shipping_cost',
         'total_amount',

@@ -70,8 +70,12 @@
                 <th>Kategori</th>
                 <th>Jumlah</th>
                 <th>Harga Satuan</th>
-                <th>Subtotal</th>
+                <th>Subtotal Estimasi</th>
                 <th>Produk Marketplace</th>
+                <?php if (! $isDraft): ?>
+                  <th>Dibeli di Marketplace</th>
+                  <th>Pengeluaran Aktual (Manual)</th>
+                <?php endif; ?>
                 <?php if ($isDraft): ?><th>Aksi</th><?php endif; ?>
               </tr>
             </thead>
@@ -86,12 +90,35 @@
                   <td>
                     <?php if (! empty($item['product_id']) && ! empty($item['linked_product_name'])): ?>
                       <a href="<?= base_url('petani/saprotan?q=' . urlencode($item['linked_product_name'])) ?>" class="badge badge-info" style="text-decoration: none;">
-                        Terhubung: <?= esc($item['linked_product_name']) ?>
+                        <?= esc($item['linked_product_name']) ?>
                       </a>
                     <?php else: ?>
                       <span style="font-size: 0.8rem; color: var(--slate-400);">Manual</span>
                     <?php endif; ?>
                   </td>
+                  <?php if (! $isDraft): ?>
+                    <td>
+                      <?php if (! empty($item['purchased'])): ?>
+                        <span class="badge badge-success">
+                          <?= esc($item['purchased']['total_qty']) ?> <?= esc($item['purchased']['unit']) ?>
+                          (Rp <?= number_format((float) $item['purchased']['total_spent'], 0, ',', '.') ?>)
+                        </span>
+                      <?php else: ?>
+                        <span style="font-size: 0.8rem; color: var(--slate-400);">-</span>
+                      <?php endif; ?>
+                    </td>
+                    <td>
+                      <?php if (empty($item['product_id'])): ?>
+                        <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/actual') ?>" method="post" style="display: flex; gap: 0.35rem; align-items: center;">
+                          <?= csrf_field() ?>
+                          <input type="number" step="100" min="0" name="actual_cost" class="form-control" style="width: 120px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" placeholder="Rp aktual" value="<?= esc($item['actual_cost'] ?? '') ?>">
+                          <button type="submit" class="btn btn-outline btn-sm">Simpan</button>
+                        </form>
+                      <?php else: ?>
+                        <span style="font-size: 0.8rem; color: var(--slate-400);">Otomatis dari Marketplace</span>
+                      <?php endif; ?>
+                    </td>
+                  <?php endif; ?>
                   <?php if ($isDraft): ?>
                     <td>
                       <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/delete') ?>" method="post" style="display:inline;">

@@ -120,8 +120,23 @@ class PetaniController extends BaseController
             return redirect()->to('/petani/lahan')->with('error', 'Lahan tidak ditemukan.');
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
+
         $farmModel->update($id, ['status' => 'archived']);
-        return redirect()->to('/petani/lahan')->with('success', 'Lahan berhasil diarsipkan.');
+
+        $planModel = new FarmPlanModel();
+        $plans = $planModel->where('farm_id', $id)->findAll();
+        $planIds = array_column($plans, 'id');
+
+        if (! empty($planIds)) {
+            $planModel->whereIn('id', $planIds)->set(['status' => 'archived'])->update();
+            (new EstimateModel())->whereIn('farm_plan_id', $planIds)->set(['status' => 'archived'])->update();
+        }
+
+        $db->transComplete();
+
+        return redirect()->to('/petani/lahan')->with('success', 'Lahan, rencana penanaman, dan estimasi terkait berhasil diarsipkan.');
     }
 
     public function storeRencana()
@@ -184,14 +199,49 @@ class PetaniController extends BaseController
             ->join('farm_plans', 'farm_plans.id = estimates.farm_plan_id')
             ->join('farms', 'farms.id = farm_plans.farm_id')
             ->where('estimates.created_by', $userId)
+            ->where('estimates.status !=', 'archived')
             ->orderBy('estimates.created_at', 'DESC')
             ->findAll();
+
+        $db = \Config\Database::connect();
+        $manualActualTotal = 0.0;
+        $marketplaceActualTotal = 0.0;
+        $countedOrderProductKeys = [];
 
         foreach ($estimates as &$est) {
             $est['items'] = $itemModel->select('estimate_items.*, products.name as linked_product_name')
                 ->join('products', 'products.id = estimate_items.product_id', 'left')
                 ->where('estimate_id', $est['id'])
                 ->findAll();
+
+            // Hanya hitung pembelian marketplace yang dialokasikan ke estimasi ini (estimate_id)
+            $purchasedRows = $db->table('supply_order_items')
+                ->select('supply_order_items.product_id, SUM(supply_order_items.quantity) as total_qty, MAX(supply_order_items.unit) as unit, SUM(supply_order_items.subtotal) as total_spent')
+                ->join('supply_orders', 'supply_orders.id = supply_order_items.supply_order_id')
+                ->where('supply_orders.buyer_id', $userId)
+                ->where('supply_orders.estimate_id', $est['id'])
+                ->whereNotIn('supply_orders.status', ['dibatalkan', 'ditolak'])
+                ->groupBy('supply_order_items.product_id')
+                ->get()
+                ->getResultArray();
+
+            $purchasedByProduct = [];
+            foreach ($purchasedRows as $row) {
+                $purchasedByProduct[(int) $row['product_id']] = $row;
+            }
+
+            foreach ($est['items'] as &$it) {
+                $pid = (int) ($it['product_id'] ?? 0);
+                $it['purchased'] = $pid > 0 && isset($purchasedByProduct[$pid]) ? $purchasedByProduct[$pid] : null;
+                $key = $est['id'] . '_' . $pid;
+                if ($it['purchased'] && ! isset($countedOrderProductKeys[$key])) {
+                    $marketplaceActualTotal += (float) $it['purchased']['total_spent'];
+                    $countedOrderProductKeys[$key] = true;
+                }
+                if ($it['actual_cost'] !== null) {
+                    $manualActualTotal += (float) $it['actual_cost'];
+                }
+            }
         }
 
         $plans = $planModel->select('farm_plans.*, farms.name as farm_name')
@@ -202,12 +252,8 @@ class PetaniController extends BaseController
 
         $marketplaceProducts = $productModel->where('status', 'active')->orderBy('name', 'ASC')->findAll();
 
-        // EST-06: Hitung pengeluaran aktual saprotan secara terpisah dari data estimasi
-        $actualSpendingRow = (new SupplyOrderModel())->selectSum('total_amount')
-            ->where('buyer_id', $userId)
-            ->whereNotIn('status', ['dibatalkan', 'ditolak'])
-            ->first();
-        $actualSpending = (float) ($actualSpendingRow['total_amount'] ?? 0);
+        // EST-06: Pengeluaran aktual hanya dari estimasi aktif/final (tidak termasuk yang diarsipkan)
+        $actualSpending = $marketplaceActualTotal + $manualActualTotal;
 
         return view('petani/estimasi', [
             'title'               => 'Estimasi Modal & Kebutuhan',
@@ -239,6 +285,15 @@ class PetaniController extends BaseController
         $plan = (new FarmPlanModel())->where('id', $planId)->where('created_by', $userId)->first();
         if (! $plan) {
             return redirect()->back()->withInput()->with('error', 'Rencana pertanian tidak ditemukan.');
+        }
+
+        $estimateModel = new EstimateModel();
+        $existingEstimate = $estimateModel->where('farm_plan_id', $planId)
+            ->where('created_by', $userId)
+            ->where('status !=', 'archived')
+            ->first();
+        if ($existingEstimate) {
+            return redirect()->back()->withInput()->with('error', 'Estimasi modal untuk rencana penanaman ini sudah ada.');
         }
 
         $qty = (float) $this->request->getPost('quantity');
@@ -354,8 +409,30 @@ class PetaniController extends BaseController
         return redirect()->to('/petani/estimasi')->with('success', 'Estimasi berhasil dikunci (final).');
     }
 
+    public function updateActualCost(int $estimateId, int $itemId)
+    {
+        $userId = (int) session()->get('user_id');
+        $estimate = (new EstimateModel())->where('id', $estimateId)->where('created_by', $userId)->first();
+        if (! $estimate) {
+            return redirect()->to('/petani/estimasi')->with('error', 'Estimasi tidak ditemukan.');
+        }
+
+        $actualCost = (float) $this->request->getPost('actual_cost');
+        if ($actualCost < 0) {
+            return redirect()->back()->with('error', 'Pengeluaran aktual tidak boleh negatif.');
+        }
+
+        (new EstimateItemModel())->where('id', $itemId)
+            ->where('estimate_id', $estimateId)
+            ->set(['actual_cost' => $actualCost])
+            ->update();
+
+        return redirect()->to('/petani/estimasi')->with('success', 'Pengeluaran aktual berhasil disimpan.');
+    }
+
     public function saprotan()
     {
+        $userId = (int) session()->get('user_id');
         $q = trim((string) $this->request->getGet('q'));
         $category = trim((string) $this->request->getGet('category'));
 
@@ -377,12 +454,21 @@ class PetaniController extends BaseController
 
         $products = $builder->orderBy('products.created_at', 'DESC')->findAll();
 
+        $estimates = (new EstimateModel())->select('estimates.id, farm_plans.commodity, farms.name as farm_name')
+            ->join('farm_plans', 'farm_plans.id = estimates.farm_plan_id')
+            ->join('farms', 'farms.id = farm_plans.farm_id')
+            ->where('estimates.created_by', $userId)
+            ->where('estimates.status !=', 'archived')
+            ->orderBy('estimates.created_at', 'DESC')
+            ->findAll();
+
         return view('petani/saprotan', [
-            'title'    => 'Marketplace Saprotan',
-            'subtitle' => 'Cari dan pesan sarana produksi pertanian dari supplier terverifikasi',
-            'products' => $products,
-            'q'        => $q,
-            'category' => $category,
+            'title'     => 'Marketplace Saprotan',
+            'subtitle'  => 'Cari dan pesan sarana produksi pertanian dari supplier terverifikasi',
+            'products'  => $products,
+            'estimates' => $estimates,
+            'q'         => $q,
+            'category'  => $category,
         ]);
     }
 
@@ -416,11 +502,20 @@ class PetaniController extends BaseController
         $subtotal = $quantity * (float) $product['price'];
         $orderNumber = 'SUP-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
 
+        $estimateId = $this->request->getPost('estimate_id') ? (int) $this->request->getPost('estimate_id') : null;
+        if ($estimateId !== null) {
+            $validEst = (new EstimateModel())->where('id', $estimateId)->where('created_by', $userId)->first();
+            if (! $validEst) {
+                $estimateId = null;
+            }
+        }
+
         $orderModel = new SupplyOrderModel();
         $orderId = $orderModel->insert([
             'order_number'     => $orderNumber,
             'buyer_id'         => $userId,
             'supplier_id'      => (int) $product['supplier_id'],
+            'estimate_id'      => $estimateId,
             'subtotal'         => $subtotal,
             'shipping_cost'    => 0,
             'total_amount'     => $subtotal,

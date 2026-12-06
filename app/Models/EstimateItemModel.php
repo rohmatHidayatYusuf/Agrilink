@@ -19,6 +19,7 @@ class EstimateItemModel extends Model
         'unit',
         'estimated_unit_price',
         'subtotal',
+        'actual_cost',
     ];
     protected $useTimestamps    = false;
 }
