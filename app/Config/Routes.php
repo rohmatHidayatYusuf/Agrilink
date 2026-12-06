@@ -27,6 +27,8 @@ $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) 
     $routes->get('estimasi', 'PetaniController::estimasi');
     $routes->post('estimasi/store', 'PetaniController::storeEstimasi');
     $routes->post('estimasi/(:num)/item', 'PetaniController::addEstimasiItem/$1');
+    $routes->post('estimasi/(:num)/item/(:num)/delete', 'PetaniController::deleteEstimasiItem/$1/$2');
+    $routes->post('estimasi/(:num)/finalize', 'PetaniController::finalizeEstimasi/$1');
     $routes->get('saprotan', 'PetaniController::saprotan');
     $routes->post('saprotan/order', 'PetaniController::orderSaprotan');
     $routes->get('panen', 'PetaniController::panen');

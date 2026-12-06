@@ -1277,7 +1277,7 @@ a:hover {
   }
 }
 
-.modal-box {
+.modal-content {
   background: #ffffff;
   border-radius: var(--radius-lg);
   max-width: 580px;
@@ -1290,7 +1290,7 @@ a:hover {
   flex-direction: column;
 }
 
-.modal-box-header {
+.modal-header {
   padding: 1.15rem 1.25rem;
   border-bottom: 1px solid var(--slate-100);
   display: flex;
@@ -1298,13 +1298,13 @@ a:hover {
   justify-content: space-between;
 }
 
-.modal-box-title {
+.modal-title {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--slate-900);
 }
 
-.modal-close-icon {
+.modal-close {
   background: none;
   border: none;
   cursor: pointer;
@@ -1316,16 +1316,16 @@ a:hover {
   justify-content: center;
 }
 
-.modal-close-icon:hover {
+.modal-close:hover {
   color: var(--slate-700);
   background: var(--slate-100);
 }
 
-.modal-box-body {
+.modal-body {
   padding: 1.25rem;
 }
 
-.modal-box-footer {
+.modal-footer {
   padding: 0.85rem 1.25rem;
   background: var(--slate-50);
   border-top: 1px solid var(--slate-100);

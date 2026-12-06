@@ -97,7 +97,7 @@
 <div class="modal-overlay" id="modalTambahLahan">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>Tambah Profil Lahan</h3>
+      <h3 class="modal-title">Tambah Profil Lahan</h3>
       <button type="button" class="modal-close" data-modal-close>&times;</button>
     </div>
     <form action="<?= base_url('petani/lahan/store') ?>" method="post">

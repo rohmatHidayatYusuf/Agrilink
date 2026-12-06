@@ -178,6 +178,7 @@ class PetaniController extends BaseController
         $estimateModel = new EstimateModel();
         $itemModel = new EstimateItemModel();
         $planModel = new FarmPlanModel();
+        $productModel = new ProductModel();
 
         $estimates = $estimateModel->select('estimates.*, farm_plans.commodity, farms.name as farm_name')
             ->join('farm_plans', 'farm_plans.id = estimates.farm_plan_id')
@@ -187,7 +188,10 @@ class PetaniController extends BaseController
             ->findAll();
 
         foreach ($estimates as &$est) {
-            $est['items'] = $itemModel->where('estimate_id', $est['id'])->findAll();
+            $est['items'] = $itemModel->select('estimate_items.*, products.name as linked_product_name')
+                ->join('products', 'products.id = estimate_items.product_id', 'left')
+                ->where('estimate_id', $est['id'])
+                ->findAll();
         }
 
         $plans = $planModel->select('farm_plans.*, farms.name as farm_name')
@@ -196,11 +200,22 @@ class PetaniController extends BaseController
             ->where('farm_plans.status', 'active')
             ->findAll();
 
+        $marketplaceProducts = $productModel->where('status', 'active')->orderBy('name', 'ASC')->findAll();
+
+        // EST-06: Hitung pengeluaran aktual saprotan secara terpisah dari data estimasi
+        $actualSpendingRow = (new SupplyOrderModel())->selectSum('total_amount')
+            ->where('buyer_id', $userId)
+            ->whereNotIn('status', ['dibatalkan', 'ditolak'])
+            ->first();
+        $actualSpending = (float) ($actualSpendingRow['total_amount'] ?? 0);
+
         return view('petani/estimasi', [
-            'title'     => 'Estimasi Modal & Kebutuhan',
-            'subtitle'  => 'Hitung perkiraan kebutuhan sarana produksi dan biaya usaha tani',
-            'estimates' => $estimates,
-            'plans'     => $plans,
+            'title'               => 'Estimasi Modal & Kebutuhan',
+            'subtitle'            => 'Hitung perkiraan kebutuhan sarana produksi dan biaya usaha tani',
+            'estimates'           => $estimates,
+            'plans'               => $plans,
+            'marketplaceProducts' => $marketplaceProducts,
+            'actualSpending'      => $actualSpending,
         ]);
     }
 
@@ -233,17 +248,20 @@ class PetaniController extends BaseController
         $db = \Config\Database::connect();
         $db->transStart();
 
+        $productId = $this->request->getPost('product_id') ? (int) $this->request->getPost('product_id') : null;
+
         $estimateModel = new EstimateModel();
         $estimateId = $estimateModel->insert([
             'farm_plan_id'         => $planId,
             'created_by'           => $userId,
             'total_estimated_cost' => $subtotal,
-            'status'               => 'final',
+            'status'               => 'draft',
             'notes'                => trim((string) $this->request->getPost('notes')),
         ]);
 
         (new EstimateItemModel())->insert([
             'estimate_id'          => $estimateId,
+            'product_id'           => $productId,
             'item_name'            => trim((string) $this->request->getPost('item_name')),
             'category'             => trim((string) $this->request->getPost('category')),
             'quantity'             => $qty,
@@ -267,6 +285,10 @@ class PetaniController extends BaseController
             return redirect()->to('/petani/estimasi')->with('error', 'Estimasi tidak ditemukan.');
         }
 
+        if ($estimate['status'] !== 'draft') {
+            return redirect()->to('/petani/estimasi')->with('error', 'Estimasi sudah dikunci (final) dan tidak dapat diubah.');
+        }
+
         $qty = (float) $this->request->getPost('quantity');
         $price = (float) $this->request->getPost('estimated_unit_price');
         if ($qty <= 0 || $price < 0) {
@@ -274,6 +296,7 @@ class PetaniController extends BaseController
         }
 
         $subtotal = $qty * $price;
+        $productId = $this->request->getPost('product_id') ? (int) $this->request->getPost('product_id') : null;
 
         $db = \Config\Database::connect();
         $db->transStart();
@@ -281,6 +304,7 @@ class PetaniController extends BaseController
         $itemModel = new EstimateItemModel();
         $itemModel->insert([
             'estimate_id'          => $estimateId,
+            'product_id'           => $productId,
             'item_name'            => trim((string) $this->request->getPost('item_name')),
             'category'             => trim((string) $this->request->getPost('category')),
             'quantity'             => $qty,
@@ -295,6 +319,39 @@ class PetaniController extends BaseController
         $db->transComplete();
 
         return redirect()->to('/petani/estimasi')->with('success', 'Item kebutuhan berhasil ditambahkan.');
+    }
+
+    public function deleteEstimasiItem(int $estimateId, int $itemId)
+    {
+        $userId = (int) session()->get('user_id');
+        $estimateModel = new EstimateModel();
+        $estimate = $estimateModel->where('id', $estimateId)->where('created_by', $userId)->first();
+
+        if (! $estimate || $estimate['status'] !== 'draft') {
+            return redirect()->to('/petani/estimasi')->with('error', 'Estimasi tidak ditemukan atau sudah dikunci.');
+        }
+
+        $itemModel = new EstimateItemModel();
+        $itemModel->where('id', $itemId)->where('estimate_id', $estimateId)->delete();
+
+        $totalRow = $itemModel->selectSum('subtotal')->where('estimate_id', $estimateId)->first();
+        $estimateModel->update($estimateId, ['total_estimated_cost' => (float) ($totalRow['subtotal'] ?? 0)]);
+
+        return redirect()->to('/petani/estimasi')->with('success', 'Item estimasi berhasil dihapus.');
+    }
+
+    public function finalizeEstimasi(int $estimateId)
+    {
+        $userId = (int) session()->get('user_id');
+        $estimateModel = new EstimateModel();
+        $estimate = $estimateModel->where('id', $estimateId)->where('created_by', $userId)->first();
+
+        if (! $estimate) {
+            return redirect()->to('/petani/estimasi')->with('error', 'Estimasi tidak ditemukan.');
+        }
+
+        $estimateModel->update($estimateId, ['status' => 'final']);
+        return redirect()->to('/petani/estimasi')->with('success', 'Estimasi berhasil dikunci (final).');
     }
 
     public function saprotan()
