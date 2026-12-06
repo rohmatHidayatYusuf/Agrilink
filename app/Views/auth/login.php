@@ -92,36 +92,6 @@
         <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Masuk</button>
       </form>
 
-      <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-400); margin-bottom: 0.65rem;">
-        Masuk Cepat Sesuai Hak Akses (Demo Persona):
-      </div>
-
-      <div class="role-selection-box">
-        <a href="<?= base_url('demo-login/petani') ?>" class="role-select-card">
-          <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
-          <div style="font-weight: 700; font-size: 0.85rem;">Petani</div>
-          <div style="font-size: 0.7rem; color: var(--slate-500);">Pak Budi Santoso</div>
-        </a>
-
-        <a href="<?= base_url('demo-login/supplier') ?>" class="role-select-card">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          <div style="font-weight: 700; font-size: 0.85rem;">Supplier</div>
-          <div style="font-size: 0.7rem; color: var(--slate-500);">CV Tani Makmur</div>
-        </a>
-
-        <a href="<?= base_url('demo-login/buyer') ?>" class="role-select-card">
-          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <div style="font-weight: 700; font-size: 0.85rem;">Buyer</div>
-          <div style="font-size: 0.7rem; color: var(--slate-500);">Resto Segar Nusantara</div>
-        </a>
-
-        <a href="<?= base_url('demo-login/admin') ?>" class="role-select-card">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <div style="font-weight: 700; font-size: 0.85rem;">Admin</div>
-          <div style="font-size: 0.7rem; color: var(--slate-500);">Pengawas Sistem</div>
-        </a>
-      </div>
-
       <div style="text-align: center; font-size: 0.82rem; color: var(--slate-500);">
         Belum punya akun? <a href="<?= base_url('register') ?>" style="color: var(--primary-600); font-weight: 600; text-decoration: none;">Daftar Sekarang</a>
       </div>

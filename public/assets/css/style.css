@@ -8,20 +8,21 @@
 
 :root {
   /* Brand Green - Agricultural Identity & Primary Actions */
-  --primary-50:  #f0fdf4;
+  --primary-50: #f0fdf4;
   --primary-100: #dcfce7;
   --primary-200: #bbf7d0;
   --primary-300: #86efac;
   --primary-400: #4ade80;
   --primary-500: #22c55e;
   --primary-600: #16a34a;
-  --primary-700: #15803d; /* Main Brand Color */
+  --primary-700: #15803d;
+  /* Main Brand Color */
   --primary-800: #166534;
   --primary-900: #14532d;
   --primary-950: #052e16;
 
   /* Neutrals - Grayscale for clean SaaS UI */
-  --slate-50:  #f8fafc;
+  --slate-50: #f8fafc;
   --slate-100: #f1f5f9;
   --slate-200: #e2e8f0;
   --slate-300: #cbd5e1;
@@ -81,7 +82,9 @@
 /* ==========================================================================
    RESET & CORE BASE
    ========================================================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -98,7 +101,12 @@ body {
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   color: var(--slate-900);
   font-weight: 700;
@@ -352,7 +360,7 @@ a:hover {
 }
 
 /* TOP HEADER */
-.app-header {
+.top-header {
   height: var(--header-height);
   background: #ffffff;
   border-bottom: 1px solid var(--slate-200);
@@ -405,6 +413,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-left: auto;
 }
 
 /* Role Switcher Pill */
@@ -490,8 +499,15 @@ a:hover {
 }
 
 @keyframes viewFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Section Header inside View */
@@ -647,9 +663,20 @@ a:hover {
   justify-content: center;
 }
 
-.metric-icon-wrap.primary { background: var(--primary-50); color: var(--primary-700); }
-.metric-icon-wrap.warning { background: var(--warning-bg); color: var(--warning-text); }
-.metric-icon-wrap.info { background: var(--info-bg); color: var(--info-text); }
+.metric-icon-wrap.primary {
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.metric-icon-wrap.warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.metric-icon-wrap.info {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
 
 .metric-value {
   font-family: var(--font-heading);
@@ -811,7 +838,9 @@ a:hover {
 }
 
 @media (max-width: 900px) {
-  .grid-2col, .grid-3col {
+
+  .grid-2col,
+  .grid-3col {
     grid-template-columns: 1fr;
   }
 }
@@ -1233,8 +1262,13 @@ a:hover {
 }
 
 @keyframes modalFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-box {
@@ -1356,13 +1390,28 @@ a:hover {
 }
 
 @keyframes toastSlide {
-  from { opacity: 0; transform: translateX(30px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.toast-item.info { border-left-color: var(--info-text); }
-.toast-item.warning { border-left-color: var(--warning-text); }
-.toast-item.danger { border-left-color: var(--danger-text); }
+.toast-item.info {
+  border-left-color: var(--info-text);
+}
+
+.toast-item.warning {
+  border-left-color: var(--warning-text);
+}
+
+.toast-item.danger {
+  border-left-color: var(--danger-text);
+}
 
 /* ==========================================================================
    MOBILE & RESPONSIVE BREAKPOINTS
@@ -1411,7 +1460,8 @@ a:hover {
 
 @media (max-width: 640px) {
   .header-role-switcher {
-    display: none; /* Accessible in sidebar on mobile */
+    display: none;
+    /* Accessible in sidebar on mobile */
   }
 
   .stats-grid {
