@@ -6,6 +6,7 @@
   <title><?= esc($title ?? 'Dashboard') ?> — AgriLink</title>
   <meta name="description" content="AgriLink — Platform terintegrasi pengelolaan usaha pertanian.">
   <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
+  <?= $this->renderSection('styles') ?>
 </head>
 <body data-role="<?= esc(session()->get('user_role') ?? 'petani') ?>">
 

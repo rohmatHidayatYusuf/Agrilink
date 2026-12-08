@@ -55,11 +55,14 @@ class SupplierController extends BaseController
             'price'    => 'required|decimal|greater_than[0]',
             'unit'     => 'required|max_length[20]',
             'stock'    => 'required|decimal|greater_than_equal_to[0]',
+            'image'    => 'permit_empty|is_image[image]|max_size[image,2048]|ext_in[image,jpg,jpeg,png,webp]',
         ];
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
+
+        $imagePath = $this->handleProductImageUpload();
 
         (new ProductModel())->insert([
             'supplier_id' => $userId,
@@ -69,6 +72,7 @@ class SupplierController extends BaseController
             'price'       => (float) $this->request->getPost('price'),
             'unit'        => trim((string) $this->request->getPost('unit')),
             'stock'       => (float) $this->request->getPost('stock'),
+            'image'       => $imagePath,
             'status'      => 'active',
         ]);
 
@@ -85,6 +89,12 @@ class SupplierController extends BaseController
             return redirect()->to('/supplier/katalog')->with('error', 'Produk tidak ditemukan.');
         }
 
+        if (! $this->validate([
+            'image' => 'permit_empty|is_image[image]|max_size[image,2048]|ext_in[image,jpg,jpeg,png,webp]',
+        ])) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+
         $price = (float) $this->request->getPost('price');
         $stock = (float) $this->request->getPost('stock');
         $status = (string) $this->request->getPost('status');
@@ -93,13 +103,42 @@ class SupplierController extends BaseController
             return redirect()->back()->with('error', 'Data pembaruan produk tidak valid.');
         }
 
-        $productModel->update($id, [
+        $updateData = [
             'price'  => $price,
             'stock'  => $stock,
             'status' => $status,
-        ]);
+        ];
 
-        return redirect()->to('/supplier/katalog')->with('success', 'Harga dan stok produk berhasil diperbarui.');
+        $newImagePath = $this->handleProductImageUpload();
+        if ($newImagePath !== null) {
+            $updateData['image'] = $newImagePath;
+        }
+
+        $productModel->update($id, $updateData);
+
+        return redirect()->to('/supplier/katalog')->with('success', 'Produk berhasil diperbarui.');
+    }
+
+    private function handleProductImageUpload(): ?string
+    {
+        $file = $this->request->getFile('image');
+        if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        if (! $file->isValid() || $file->hasMoved()) {
+            return null;
+        }
+
+        $uploadDir = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'products';
+        if (! is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($uploadDir, $newName);
+
+        return 'uploads/products/' . $newName;
     }
 
     public function pesanan()

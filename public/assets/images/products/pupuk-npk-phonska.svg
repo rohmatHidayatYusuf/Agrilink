@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bgFert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="sackNPK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="50%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bgFert)"/>
+  <ellipse cx="200" cy="345" rx="140" ry="20" fill="#cbd5e1" opacity="0.45"/>
+
+  <!-- 50kg Fertilizer Sack -->
+  <path d="M115 80 Q200 66 285 80 L300 322 Q300 340 278 342 L122 342 Q100 340 100 322 Z" fill="url(#sackNPK)" stroke="#14532d" stroke-width="3"/>
+  <path d="M114 86 Q200 72 286 86" fill="none" stroke="#bbf7d0" stroke-width="3" stroke-dasharray="7,5"/>
+
+  <!-- White Center Label -->
+  <rect x="122" y="122" width="156" height="145" rx="8" fill="#ffffff"/>
+  <rect x="122" y="122" width="156" height="34" rx="8" fill="#facc15"/>
+  <text x="200" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#14532d">PUPUK MAJEMUK</text>
+  <text x="200" y="190" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#15803d">NPK</text>
+  <text x="200" y="218" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e293b">PHONSKA</text>
+
+  <!-- NPK Badges -->
+  <rect x="136" y="232" width="38" height="22" rx="4" fill="#dcfce7"/>
+  <text x="155" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">N</text>
+  <rect x="181" y="232" width="38" height="22" rx="4" fill="#dcfce7"/>
+  <text x="200" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">P</text>
+  <rect x="226" y="232" width="38" height="22" rx="4" fill="#dcfce7"/>
+  <text x="245" y="247" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803d">K</text>
+
+  <text x="200" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">BERAT 50 KG</text>
+
+  <!-- Granules Pile -->
+  <ellipse cx="305" cy="332" rx="46" ry="14" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="288" cy="328" r="5" fill="#f472b6"/>
+  <circle cx="302" cy="324" r="5" fill="#fb7185"/>
+  <circle cx="316" cy="328" r="5" fill="#f472b6"/>
+  <circle cx="295" cy="333" r="5" fill="#cbd5e1"/>
+  <circle cx="310" cy="334" r="5" fill="#fb7185"/>
+  <circle cx="324" cy="332" r="4" fill="#e2e8f0"/>
+</svg>

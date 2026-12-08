@@ -22,6 +22,7 @@ class ProductSeeder extends Seeder
                 'price'       => 15000.00,
                 'unit'        => 'kg',
                 'stock'       => 500.00,
+                'image'       => 'assets/images/products/benih-padi-ciherang.svg',
                 'status'      => 'active',
             ],
             [
@@ -32,6 +33,7 @@ class ProductSeeder extends Seeder
                 'price'       => 145000.00,
                 'unit'        => 'karung',
                 'stock'       => 120.00,
+                'image'       => 'assets/images/products/pupuk-npk-phonska.svg',
                 'status'      => 'active',
             ],
             [
@@ -42,14 +44,23 @@ class ProductSeeder extends Seeder
                 'price'       => 65000.00,
                 'unit'        => 'botol',
                 'stock'       => 80.00,
+                'image'       => 'assets/images/products/pestisida-organik-nabati.svg',
                 'status'      => 'active',
             ],
         ];
 
         $builder = $this->db->table('products');
         foreach ($products as $prod) {
-            if (! $builder->where('name', $prod['name'])->where('supplier_id', $prod['supplier_id'])->get()->getRowArray()) {
+            $existing = $builder
+                ->where('name', $prod['name'])
+                ->where('supplier_id', $prod['supplier_id'])
+                ->get()
+                ->getRowArray();
+
+            if (! $existing) {
                 $builder->insert($prod);
+            } elseif (empty($existing['image'])) {
+                $builder->where('id', $existing['id'])->update(['image' => $prod['image']]);
             }
         }
     }
