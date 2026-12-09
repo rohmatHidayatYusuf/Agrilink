@@ -161,7 +161,7 @@ class SupplierController extends BaseController
     {
         $userId = (int) session()->get('user_id');
         $newStatus = (string) $this->request->getPost('status');
-        $allowed = ['dikonfirmasi', 'diproses', 'selesai', 'ditolak'];
+        $allowed = ['dikonfirmasi', 'diproses', 'dikemas', 'siap_diambil', 'dalam_pengiriman', 'selesai', 'ditolak'];
 
         if (! in_array($newStatus, $allowed, true)) {
             return redirect()->back()->with('error', 'Status tidak valid.');
@@ -175,7 +175,16 @@ class SupplierController extends BaseController
         }
 
         $oldStatus = $order['status'];
-        $orderModel->update($orderId, ['status' => $newStatus]);
+        $updateData = ['status' => $newStatus];
+        $trackingNumber = trim((string) $this->request->getPost('tracking_number'));
+        if ($trackingNumber !== '') {
+            $updateData['tracking_number'] = $trackingNumber;
+        }
+        if ($newStatus === 'dalam_pengiriman' && empty($order['shipped_at'])) {
+            $updateData['shipped_at'] = date('Y-m-d H:i:s');
+        }
+
+        $orderModel->update($orderId, $updateData);
 
         (new OrderStatusHistoryModel())->insert([
             'order_type' => 'supply',

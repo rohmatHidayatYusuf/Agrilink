@@ -777,4 +777,85 @@ class PetaniController extends BaseController
 
         return redirect()->to('/petani/langganan')->with('success', 'Paket langganan ' . $plan['name'] . ' berhasil diaktifkan.');
     }
+
+    public function orderDetail(int $orderId)
+    {
+        $userId = (int) session()->get('user_id');
+        $order = (new SupplyOrderModel())->select('supply_orders.*, users.nama_lengkap as supplier_name, users.alamat as supplier_address, users.telepon as supplier_phone')
+            ->join('users', 'users.id = supply_orders.supplier_id')
+            ->where('supply_orders.id', $orderId)
+            ->where('supply_orders.buyer_id', $userId)
+            ->first();
+
+        if (! $order) {
+            return redirect()->to('/petani/pesanan')->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        $items = (new SupplyOrderItemModel())->where('supply_order_id', $orderId)->findAll();
+        $tx = (new \App\Models\PaymentTransactionModel())->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->first();
+        $proofs = (new \App\Models\PaymentProofModel())->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->findAll();
+        $histories = (new OrderStatusHistoryModel())->select('order_status_histories.*, users.nama_lengkap as actor_name')
+            ->join('users', 'users.id = order_status_histories.changed_by', 'left')
+            ->where('order_type', 'supply')
+            ->where('order_id', $orderId)
+            ->orderBy('order_status_histories.id', 'DESC')
+            ->findAll();
+
+        return view('petani/order_detail', [
+            'title'     => 'Detail Pesanan ' . $order['order_number'],
+            'subtitle'  => 'Informasi lengkap pesanan, pengiriman, dan pembayaran',
+            'order'     => $order,
+            'items'     => $items,
+            'tx'        => $tx,
+            'proofs'    => $proofs,
+            'histories' => $histories,
+        ]);
+    }
+
+    public function cancelOrder(int $orderId)
+    {
+        $userId = (int) session()->get('user_id');
+        $orderModel = new SupplyOrderModel();
+        $order = $orderModel->where('id', $orderId)->where('buyer_id', $userId)->first();
+
+        if (! $order) {
+            return redirect()->back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        if (! in_array($order['status'], ['menunggu_konfirmasi'], true) || $order['payment_status'] === 'dibayar') {
+            return redirect()->back()->with('error', 'Pesanan tidak dapat dibatalkan karena sudah dibayar atau sedang diproses.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        $oldStatus = $order['status'];
+        $orderModel->update($orderId, [
+            'status'         => 'dibatalkan',
+            'payment_status' => 'kedaluwarsa',
+        ]);
+
+        // Restore product stock
+        $items = (new SupplyOrderItemModel())->where('supply_order_id', $orderId)->findAll();
+        $productModel = new ProductModel();
+        foreach ($items as $item) {
+            $prod = $productModel->find((int) $item['product_id']);
+            if ($prod) {
+                $productModel->update($prod['id'], ['stock' => (float) $prod['stock'] + (float) $item['quantity']]);
+            }
+        }
+
+        (new OrderStatusHistoryModel())->insert([
+            'order_type' => 'supply',
+            'order_id'   => $orderId,
+            'old_status' => $oldStatus,
+            'new_status' => 'dibatalkan',
+            'changed_by' => $userId,
+            'notes'      => 'Dibatalkan oleh petani',
+        ]);
+
+        $db->transComplete();
+
+        return redirect()->to('/petani/pesanan')->with('success', 'Pesanan ' . $order['order_number'] . ' berhasil dibatalkan.');
+    }
 }

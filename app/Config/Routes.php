@@ -32,6 +32,16 @@ $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) 
     $routes->post('estimasi/(:num)/finalize', 'PetaniController::finalizeEstimasi/$1');
     $routes->get('saprotan', 'PetaniController::saprotan');
     $routes->post('saprotan/order', 'PetaniController::orderSaprotan');
+    $routes->post('cart/sync', 'CheckoutController::syncCart');
+    $routes->get('checkout', 'CheckoutController::index');
+    $routes->post('checkout/process', 'CheckoutController::process');
+    $routes->get('payment/(:num)', 'CheckoutController::payment/$1');
+    $routes->post('payment/(:num)/proof', 'CheckoutController::uploadProof/$1');
+    $routes->get('payment/(:num)/status', 'CheckoutController::checkStatus/$1');
+    $routes->post('payment/(:num)/simulate-qris', 'CheckoutController::simulateQris/$1');
+    $routes->get('payment/(:num)/confirmation', 'CheckoutController::confirmation/$1');
+    $routes->get('pesanan/detail/(:num)', 'PetaniController::orderDetail/$1');
+    $routes->post('pesanan/(:num)/cancel', 'PetaniController::cancelOrder/$1');
     $routes->get('panen', 'PetaniController::panen');
     $routes->post('panen/store', 'PetaniController::storePanen');
     $routes->get('pasar', 'PetaniController::pasar');
@@ -65,4 +75,15 @@ $routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {
     $routes->get('moderasi', 'AdminController::moderasi');
     $routes->post('moderasi/(:alpha)/(:num)', 'AdminController::moderateItem/$1/$2');
     $routes->get('audit', 'AdminController::audit');
+    $routes->get('transaksi', 'AdminController::transaksi');
+    $routes->get('transaksi/(:num)', 'AdminController::transaksiDetail/$1');
+    $routes->post('transaksi/(:num)/verify', 'AdminController::verifyPayment/$1');
+    $routes->post('transaksi/(:num)/status', 'AdminController::updateOrderStatus/$1');
+    $routes->get('rekening', 'AdminController::rekening');
+    $routes->post('rekening/bank', 'AdminController::storeBank');
+    $routes->post('rekening/bank/toggle/(:num)', 'AdminController::toggleBank/$1');
+    $routes->post('rekening/config', 'AdminController::updatePaymentConfig');
+    $routes->post('rekening/shipping', 'AdminController::storeShippingRate');
 });
+
+$routes->post('api/payment/webhook', 'CheckoutController::webhook');

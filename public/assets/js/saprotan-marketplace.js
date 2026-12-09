@@ -372,10 +372,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (detailOrderForm) {
     detailOrderForm.addEventListener('submit', (e) => {
-      if (!validateAndSyncQuantity()) {
-        e.preventDefault();
+      e.preventDefault();
+      if (!validateAndSyncQuantity() || !activeProduct) {
         detailQuantityInput.focus();
+        return;
       }
+      const qty = parseFloat(detailQuantityInput.value || '1');
+      const checkoutUrl = baseSaprotanUrl.replace(/\/petani\/saprotan.*$/, `/petani/checkout?product_id=${encodeURIComponent(activeProduct.id)}&qty=${encodeURIComponent(qty)}`);
+      window.location.href = checkoutUrl;
     });
   }
 
@@ -419,6 +423,39 @@ document.addEventListener('DOMContentLoaded', () => {
   function saveCart(items) {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
     updateCartBadge(items);
+  }
+
+  const cartCheckoutBtn = document.getElementById('cartCheckoutBtn');
+  if (cartCheckoutBtn) {
+    cartCheckoutBtn.addEventListener('click', async () => {
+      const items = loadCart();
+      if (!Array.isArray(items) || items.length === 0) {
+        showToast('Keranjang belanja masih kosong.');
+        return;
+      }
+      cartCheckoutBtn.disabled = true;
+      cartCheckoutBtn.textContent = 'Memproses...';
+      try {
+        const syncUrl = baseSaprotanUrl.replace(/\/petani\/saprotan.*$/, '/petani/cart/sync');
+        const checkoutUrl = baseSaprotanUrl.replace(/\/petani\/saprotan.*$/, '/petani/checkout');
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items }),
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          window.location.href = checkoutUrl;
+        } else {
+          showToast('Gagal menyinkronkan keranjang.');
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan jaringan.');
+      } finally {
+        cartCheckoutBtn.disabled = false;
+        cartCheckoutBtn.textContent = 'Checkout Sekarang';
+      }
+    });
   }
 
   function updateCartBadge(items = loadCart()) {

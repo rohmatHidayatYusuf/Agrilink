@@ -176,8 +176,9 @@ $payloadJson = json_encode([
     <div class="modal-body">
       <div class="sp-cart-list" id="cartItemsContainer"></div>
     </div>
-    <div class="modal-footer">
+    <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
       <button type="button" class="btn btn-secondary" data-modal-close>Tutup</button>
+      <button type="button" class="btn btn-primary" id="cartCheckoutBtn" style="background:#15803d;border-color:#15803d;">Checkout Sekarang</button>
     </div>
   </div>
 </div>
