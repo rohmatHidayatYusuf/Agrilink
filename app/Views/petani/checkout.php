@@ -139,36 +139,37 @@
 
         <!-- Metode Pembayaran -->
         <div class="card" style="border-radius:12px;border:1px solid #e5e7eb;padding:20px;background:#fff;">
-          <h3 style="margin:0 0 16px;font-size:18px;color:#111827;">Metode Pembayaran</h3>
-          <div style="display:flex;gap:12px;margin-bottom:16px;">
-            <label style="flex:1;border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="payment_method" value="bank_transfer" class="pay-method-radio" checked>
-              <span><strong>Transfer Bank Manual</strong></span>
+          <h3 style="margin:0 0 16px;font-size:18px;color:#111827;">Metode Pembayaran (Midtrans)</h3>
+          <input type="hidden" name="payment_method" value="midtrans">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:10px;">
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="qris" checked>
+              <span><strong>QRIS</strong></span>
             </label>
-            <label style="flex:1;border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="payment_method" value="qris" class="pay-method-radio">
-              <span><strong>QRIS</strong> <?= $qrisMode === 'simulation' ? '(Mode Simulasi)' : '' ?></span>
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="bca_va">
+              <span><strong>BCA Virtual Account</strong></span>
             </label>
-          </div>
-
-          <div id="bankListWrap">
-            <label class="form-label">Pilih Bank Tujuan *</label>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <?php foreach ($bankAccounts as $idx => $bank): ?>
-                <label style="border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;align-items:flex-start;gap:8px;">
-                  <input type="radio" name="bank_account_id" value="<?= $bank['id'] ?>" <?= $idx === 0 ? 'checked' : '' ?> style="margin-top:4px;">
-                  <div>
-                    <div style="font-weight:700;color:#111827;"><?= esc($bank['bank_name']) ?></div>
-                    <div style="font-size:12px;color:#4b5563;"><?= esc($bank['account_number']) ?></div>
-                    <div style="font-size:11px;color:#6b7280;">a.n <?= esc($bank['account_holder']) ?></div>
-                  </div>
-                </label>
-              <?php endforeach; ?>
-            </div>
-          </div>
-
-          <div id="qrisInfoWrap" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;font-size:13px;color:#166534;">
-            QR Code dinamis akan dibuat otomatis setelah Anda menekan tombol <strong>Buat Pesanan & Bayar</strong>.
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="bni_va">
+              <span><strong>BNI Virtual Account</strong></span>
+            </label>
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="bri_va">
+              <span><strong>BRI Virtual Account</strong></span>
+            </label>
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="echannel">
+              <span><strong>Mandiri VA</strong></span>
+            </label>
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="gopay">
+              <span><strong>GoPay</strong></span>
+            </label>
+            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="midtrans_channel" value="shopeepay">
+              <span><strong>ShopeePay</strong></span>
+            </label>
           </div>
         </div>
       </div>
@@ -247,14 +248,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.ship-method-radio, .courier-select').forEach((el) => {
     el.addEventListener('change', recalc);
-  });
-
-  document.querySelectorAll('.pay-method-radio').forEach((el) => {
-    el.addEventListener('change', () => {
-      const isBank = document.querySelector('.pay-method-radio:checked').value === 'bank_transfer';
-      document.getElementById('bankListWrap').style.display = isBank ? 'block' : 'none';
-      document.getElementById('qrisInfoWrap').style.display = isBank ? 'none' : 'block';
-    });
   });
 
   recalc();

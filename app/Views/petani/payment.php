@@ -26,7 +26,36 @@
         <div style="font-size:26px;font-weight:800;color:#15803d;">Rp <?= number_format((float) ($tx['total_payable'] ?? $order['total_amount']), 0, ',', '.') ?></div>
         <?php if (! empty($tx['unique_code'])): ?>
           <div style="font-size:12px;color:#166534;">Termasuk kode unik Rp <?= number_format((float) $tx['unique_code'], 0, ',', '.') ?></div>
+        <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
         <?php endif; ?>
+      </div>
+    <?php endif; ?>
       </div>
       <?php if (! empty($tx['expires_at'])): ?>
         <div style="text-align:right;">
@@ -34,7 +63,36 @@
           <div style="font-weight:700;color:#111827;"><?= esc($tx['expires_at']) ?></div>
           <div id="countdownTimer" style="font-size:13px;font-weight:700;color:#b91c1c;"></div>
         </div>
-      <?php endif; ?>
+      <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
     </div>
 
     <?php if ($order['payment_method'] === 'bank_transfer' && $bank): ?>
@@ -44,7 +102,36 @@
         <div style="font-size:14px;color:#4b5563;">Atas Nama: <strong><?= esc($bank['account_holder']) ?></strong></div>
         <?php if (! empty($bank['instructions'])): ?>
           <p style="font-size:13px;color:#6b7280;margin:8px 0 0;"><?= esc($bank['instructions']) ?></p>
+        <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
         <?php endif; ?>
+      </div>
+    <?php endif; ?>
       </div>
 
       <?php if (in_array($order['payment_status'], ['menunggu_pembayaran', 'ditolak'], true)): ?>
@@ -75,7 +162,36 @@
           </div>
           <button type="submit" class="btn btn-primary" style="background:#15803d;border-color:#15803d;">Kirim Bukti Pembayaran</button>
         </form>
-      <?php endif; ?>
+      <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
 
     <?php elseif ($order['payment_method'] === 'qris'): ?>
       <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
@@ -83,7 +199,36 @@
         <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">Merchant: <strong>AgriLink Saprotan</strong></div>
         <?php if (! empty($tx['qris_url'])): ?>
           <img src="<?= esc($tx['qris_url']) ?>" alt="QRIS Code" style="width:240px;height:240px;border:1px solid #e5e7eb;border-radius:10px;padding:8px;background:#fff;">
+        <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
         <?php endif; ?>
+      </div>
+    <?php endif; ?>
         <div style="margin-top:14px;font-size:13px;color:#4b5563;">Status pembayaran diperbarui otomatis setelah transaksi berhasil.</div>
 
         <?php if (! empty($qrisSimulation) && $order['payment_status'] === 'menunggu_pembayaran'): ?>
@@ -93,6 +238,64 @@
               Simulasikan Pembayaran QRIS Berhasil (Dev Mode)
             </button>
           </form>
+        <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
+      </div>
+    <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
         <?php endif; ?>
       </div>
     <?php endif; ?>
@@ -101,7 +304,36 @@
       <a href="<?= base_url('petani/pesanan') ?>" class="btn btn-secondary">Kembali ke Pesanan Saya</a>
       <?php if ($order['payment_status'] === 'dibayar'): ?>
         <a href="<?= base_url('petani/payment/' . $order['id'] . '/confirmation') ?>" class="btn btn-primary" style="background:#15803d;border-color:#15803d;">Lihat Halaman Konfirmasi</a>
-      <?php endif; ?>
+      <?php elseif ($order['payment_method'] === 'midtrans'): ?>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;">Pembayaran Online Midtrans</h4>
+        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
+          Order ID Midtrans: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+        </div>
+
+        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+          <?php if (! empty($tx['snap_token'])): ?>
+            <div id="snap-container" style="max-width:480px;margin:0 auto;"></div>
+          <?php elseif (! empty($tx['redirect_url'])): ?>
+            <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;">
+              Buka Halaman Pembayaran Midtrans
+            </a>
+          <?php endif; ?>
+
+          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
+            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+          </div>
+        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+          <div style="color:#15803d;font-weight:600;font-size:14px;">
+            Pembayaran telah diterima!
+          </div>
+        <?php else: ?>
+          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
+            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
     </div>
   </div>
 </div>
@@ -137,8 +369,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1000);
   }
 
-  // Poll QRIS status
-  <?php if ($order['payment_method'] === 'qris' && $order['payment_status'] === 'menunggu_pembayaran'): ?>
+  // Poll QRIS / Midtrans status
+  <?php if (in_array($order['payment_method'], ['qris', 'midtrans'], true) && $order['payment_status'] === 'menunggu_pembayaran'): ?>
   setInterval(async () => {
     try {
       const res = await fetch('<?= base_url('petani/payment/' . $order['id'] . '/status') ?>');
@@ -151,4 +383,31 @@ document.addEventListener('DOMContentLoaded', () => {
   <?php endif; ?>
 });
 </script>
+<?php if ($order['payment_method'] === 'midtrans' && $order['payment_status'] === 'menunggu_pembayaran' && ! empty($tx['snap_token']) && ! empty($midtransClientKey)): ?>
+  <?php
+    $snapJsUrl = ! empty($midtransIsProduction)
+      ? 'https://app.midtrans.com/snap/snap.js'
+      : 'https://app.sandbox.midtrans.com/snap/snap.js';
+  ?>
+  <script src="<?= esc($snapJsUrl) ?>" data-client-key="<?= esc($midtransClientKey) ?>"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const snapContainer = document.getElementById('snap-container');
+    if (!snapContainer || typeof window.snap === 'undefined') return;
+
+    window.snap.embed('<?= esc($tx['snap_token']) ?>', {
+      embedId: 'snap-container',
+      onSuccess: function () {
+        window.location.href = '<?= base_url('petani/payment/' . $order['id'] . '/confirmation') ?>';
+      },
+      onPending: function () {
+        window.location.reload();
+      },
+      onError: function () {
+        alert('Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.');
+      }
+    });
+  });
+  </script>
+<?php endif; ?>
 <?= $this->endSection() ?>

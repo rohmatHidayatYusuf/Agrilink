@@ -2,7 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Libraries\MidtransGatewayService;
 use App\Libraries\QrisGatewayService;
+use Config\Midtrans as MidtransConfig;
 use App\Models\BankAccountModel;
 use App\Models\OrderStatusHistoryModel;
 use App\Models\PaymentConfigModel;
@@ -155,7 +157,10 @@ class CheckoutController extends BaseController
         $postalCode     = trim((string) $this->request->getPost('postal_code'));
         $notes          = trim((string) $this->request->getPost('notes'));
 
-        $paymentMethod = (string) $this->request->getPost('payment_method');
+        $paymentMethod = (string) ($this->request->getPost('payment_method') ?: 'midtrans');
+        if ($paymentMethod !== 'midtrans') {
+            return redirect()->back()->withInput()->with('error', 'Metode pembayaran hanya tersedia melalui Midtrans.');
+        }
         $bankAccountId = (int) $this->request->getPost('bank_account_id');
 
         $postedItems = $this->request->getPost('items'); // items[supplier_id][product_id] = qty
@@ -166,7 +171,7 @@ class CheckoutController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Nama penerima dan nomor telepon wajib diisi.');
         }
 
-        if (! in_array($paymentMethod, ['bank_transfer', 'qris'], true)) {
+        if (! in_array($paymentMethod, ['bank_transfer', 'qris', 'midtrans'], true)) {
             return redirect()->back()->withInput()->with('error', 'Metode pembayaran tidak valid.');
         }
 
@@ -363,6 +368,46 @@ class CheckoutController extends BaseController
                 $txData['qris_string'] = $qrisRes['qris_string'];
                 $txData['qris_url'] = $qrisRes['qris_url'];
                 $txData['raw_response'] = $qrisRes['raw_response'];
+            } elseif ($paymentMethod === 'midtrans') {
+                try {
+                    $allowedChannels = ['qris', 'bca_va', 'bni_va', 'bri_va', 'echannel', 'gopay', 'shopeepay'];
+                    $midtransChannel = (string) $this->request->getPost('midtrans_channel');
+                    if (! in_array($midtransChannel, $allowedChannels, true)) {
+                        $midtransChannel = 'qris';
+                    }
+
+                    $midtransService = new MidtransGatewayService();
+                    $snapParams = [
+                        'transaction_details' => [
+                            'order_id'     => $txCode,
+                            'gross_amount' => (int) round($totalPayable),
+                        ],
+                        'enabled_payments' => [$midtransChannel],
+                        'customer_details' => [
+                            'first_name' => $recipientName,
+                            'phone'      => $recipientPhone,
+                            'email'      => (string) (session()->get('email') ?: 'petani@agrilink.local'),
+                        ],
+                        'callbacks' => [
+                            'finish'   => base_url('payment/finish'),
+                            'unfinish' => base_url('payment/unfinish'),
+                            'error'    => base_url('payment/error'),
+                        ],
+                    ];
+                    $snapRes = $midtransService->createTransaction($snapParams);
+                    $txData['gateway_name']       = 'midtrans';
+                    $txData['transaction_type']   = 'supply_order';
+                    $txData['reference_id']       = $orderId;
+                    $txData['midtrans_order_id']  = $txCode;
+                    $txData['snap_token']         = $snapRes['token'];
+                    $txData['redirect_url']       = $snapRes['redirect_url'];
+                    $txData['transaction_status'] = 'pending';
+                    $txData['expired_at']         = $expiresAt;
+                    $txData['raw_response']       = json_encode($snapRes);
+                } catch (\Throwable $e) {
+                    $db->transRollback();
+                    return redirect()->back()->withInput()->with('error', 'Gagal membuat transaksi Midtrans: ' . $e->getMessage());
+                }
             }
 
             $paymentModel->insert($txData);
@@ -432,16 +477,20 @@ class CheckoutController extends BaseController
         $proofs = (new PaymentProofModel())->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->findAll();
         $items = (new SupplyOrderItemModel())->where('supply_order_id', $orderId)->findAll();
 
+        $midtransConfig = new MidtransConfig();
+
         return view('petani/payment', [
-            'title'          => 'Pembayaran Pesanan',
-            'subtitle'       => 'Selesaikan pembayaran untuk pesanan ' . $order['order_number'],
-            'order'          => $order,
-            'tx'             => $tx,
-            'bank'           => $bank,
-            'proofs'         => $proofs,
-            'items'          => $items,
-            'qrisSimulation' => (new QrisGatewayService())->isSimulation(),
-            'orderedIds'     => session()->getFlashdata('ordered_product_ids') ?? [],
+            'title'                => 'Pembayaran Pesanan',
+            'subtitle'             => 'Selesaikan pembayaran untuk pesanan ' . $order['order_number'],
+            'order'                => $order,
+            'tx'                   => $tx,
+            'bank'                 => $bank,
+            'proofs'               => $proofs,
+            'items'                => $items,
+            'qrisSimulation'       => (new QrisGatewayService())->isSimulation(),
+            'midtransClientKey'    => $midtransConfig->clientKey,
+            'midtransIsProduction' => $midtransConfig->isProduction,
+            'orderedIds'           => session()->getFlashdata('ordered_product_ids') ?? [],
         ]);
     }
 

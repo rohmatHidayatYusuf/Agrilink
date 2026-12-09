@@ -87,3 +87,23 @@ $routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {
 });
 
 $routes->post('api/payment/webhook', 'CheckoutController::webhook');
+// Payment Gateway
+$routes->post(
+    'api/payment/notification',
+    'PaymentController::notification'
+);
+
+$routes->get(
+    'payment/finish',
+    'PaymentController::finish'
+);
+
+$routes->get(
+    'payment/unfinish',
+    'PaymentController::unfinish'
+);
+
+$routes->get(
+    'payment/error',
+    'PaymentController::error'
+);

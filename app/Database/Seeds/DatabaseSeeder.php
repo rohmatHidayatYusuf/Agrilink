@@ -12,5 +12,6 @@ class DatabaseSeeder extends Seeder
         $this->call('SubscriptionPlanSeeder');
         $this->call('ProductSeeder');
         $this->call('FarmSeeder');
+        $this->call('PaymentSeeder');
     }
 }
