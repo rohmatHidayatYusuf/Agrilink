@@ -25,12 +25,6 @@ $formattedPrice = number_format((float) ($prod['price'] ?? 0), 0, ',', '.');
         'category' => $prod['category'] ?? 'Benih',
     ]) ?>
     <span class="sp-badge-category"><?= esc($prod['category']) ?></span>
-    <span class="sp-badge-verified" title="Supplier Terverifikasi">
-      <svg viewBox="0 0 24 24" class="sp-verified-icon" aria-hidden="true">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-      Terverifikasi
-    </span>
     <?php if ($stockVal > 0 && $stockVal <= 10): ?>
       <span class="sp-badge-lowstock">Stok Terbatas</span>
     <?php endif; ?>

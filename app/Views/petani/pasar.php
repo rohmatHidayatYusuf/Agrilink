@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <div style="margin-bottom: 1.25rem;">
-  <button type="button" class="btn btn-primary" data-modal-open="modalTambahListing">+ Buat Penawaran Hasil Tani</button>
+  <a href="<?= base_url('petani/pasar/tambah') ?>" class="btn btn-primary">+ Tambah Penawaran</a>
 </div>
 
 <div class="card">

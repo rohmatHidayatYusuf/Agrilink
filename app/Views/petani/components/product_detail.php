@@ -63,12 +63,6 @@ $estimates = $estimates ?? [];
       <!-- Right Column: Info, Price Block, Allocation/Address/Qty Form, Action Buttons -->
       <div class="sp-detail-info">
         <div class="sp-detail-badges">
-          <span class="sp-verified-pill">
-            <svg viewBox="0 0 24 24" class="sp-verified-icon" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            Supplier Terverifikasi
-          </span>
           <span class="sp-cat-pill" id="detailCatPill">Benih</span>
         </div>
 
@@ -94,7 +88,6 @@ $estimates = $estimates ?? [];
             <span class="sp-detail-price" id="detailPrice">Rp0</span>
             <span class="sp-detail-unit" id="detailUnit">/ kg</span>
           </div>
-          <div class="sp-price-subnote">Harga langsung dari supplier terverifikasi</div>
         </div>
 
         <!-- Order Form (preserves exact endpoint & field names) -->

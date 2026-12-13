@@ -15,10 +15,12 @@ class HarvestListingModel extends Model
         'seller_id',
         'title',
         'description',
+        'image_path',
         'price_per_unit',
         'quantity_available',
         'unit',
         'min_order',
+        'location',
         'status',
     ];
     protected $useTimestamps    = true;

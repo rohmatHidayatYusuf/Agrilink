@@ -45,6 +45,7 @@ $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) 
     $routes->get('panen', 'PetaniController::panen');
     $routes->post('panen/store', 'PetaniController::storePanen');
     $routes->get('pasar', 'PetaniController::pasar');
+    $routes->get('pasar/tambah', 'PetaniController::createListing');
     $routes->post('pasar/store', 'PetaniController::storeListing');
     $routes->get('pesanan', 'PetaniController::pesanan');
     $routes->post('pesanan/sales/(:num)/status', 'PetaniController::updateSalesOrderStatus/$1');
@@ -62,8 +63,20 @@ $routes->group('supplier', ['filter' => 'role:supplier'], static function ($rout
 $routes->group('buyer', ['filter' => 'role:buyer'], static function ($routes) {
     $routes->get('dashboard', 'BuyerController::dashboard');
     $routes->get('katalog', 'BuyerController::katalog');
+    $routes->get('katalog/(:num)', 'BuyerController::detail/$1');
     $routes->post('katalog/order', 'BuyerController::placeOrder');
+    $routes->get('keranjang', 'BuyerController::cart');
+    $routes->post('keranjang/add', 'BuyerController::addToCart');
+    $routes->post('keranjang/update', 'BuyerController::updateCart');
+    $routes->post('keranjang/remove', 'BuyerController::removeFromCart');
+    $routes->get('checkout', 'BuyerController::checkout');
+    $routes->post('checkout/process', 'BuyerController::processCheckout');
+    $routes->get('payment/(:num)', 'BuyerController::payment/$1');
+    $routes->get('payment/(:num)/status', 'BuyerController::checkPaymentStatus/$1');
+    $routes->get('payment/(:num)/confirmation', 'BuyerController::confirmation/$1');
     $routes->get('pesanan', 'BuyerController::pesanan');
+    $routes->get('pesanan/(:num)', 'BuyerController::orderDetail/$1');
+    $routes->post('pesanan/(:num)/complete', 'BuyerController::completeOrder/$1');
 });
 
 $routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {

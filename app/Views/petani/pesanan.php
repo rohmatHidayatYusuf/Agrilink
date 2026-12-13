@@ -17,7 +17,8 @@
               <th>Buyer</th>
               <th>Total</th>
               <th>Alamat Kirim</th>
-              <th>Status</th>
+              <th>Status Bayar</th>
+              <th>Status Pesanan</th>
               <th>Ubah Status</th>
             </tr>
           </thead>
@@ -28,12 +29,13 @@
                 <td><?= esc($order['buyer_name']) ?></td>
                 <td>Rp <?= number_format((float) $order['total_amount'], 0, ',', '.') ?></td>
                 <td><?= esc($order['delivery_address']) ?></td>
+                <td><span class="badge badge-success"><?= esc(str_replace('_', ' ', $order['payment_status'] ?? 'menunggu_pembayaran')) ?></span></td>
                 <td><span class="badge badge-primary"><?= esc(str_replace('_', ' ', $order['status'])) ?></span></td>
                 <td>
                   <form action="<?= base_url('petani/pesanan/sales/' . $order['id'] . '/status') ?>" method="post" style="display: flex; gap: 0.35rem;">
                     <?= csrf_field() ?>
                     <select name="status" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
-                      <?php foreach (['dikonfirmasi', 'diproses', 'selesai', 'ditolak'] as $st): ?>
+                      <?php foreach (['dikonfirmasi', 'diproses', 'dikirim', 'selesai', 'ditolak'] as $st): ?>
                         <option value="<?= $st ?>" <?= $order['status'] === $st ? 'selected' : '' ?>><?= ucfirst($st) ?></option>
                       <?php endforeach; ?>
                     </select>

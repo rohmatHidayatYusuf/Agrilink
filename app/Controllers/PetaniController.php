@@ -630,48 +630,153 @@ class PetaniController extends BaseController
         ]);
     }
 
+    public function createListing()
+    {
+        $userId = (int) session()->get('user_id');
+        $db = \Config\Database::connect();
+
+        $records = $db->table('harvest_records hr')
+            ->select('hr.*, fp.commodity as plan_commodity, f.name as farm_name')
+            ->join('farm_plans fp', 'fp.id = hr.farm_plan_id', 'left')
+            ->join('farms f', 'f.id = fp.farm_id', 'left')
+            ->where('hr.farmer_id', $userId)
+            ->where('hr.quantity >', 0)
+            ->orderBy('hr.harvest_date', 'DESC')
+            ->get()
+            ->getResultArray();
+
+        $allocatedMap = [];
+        if (! empty($records)) {
+            $recordIds = array_column($records, 'id');
+            $allocatedRows = $db->table('harvest_listings')
+                ->select('harvest_record_id, SUM(quantity_available) as total_allocated')
+                ->whereIn('harvest_record_id', $recordIds)
+                ->whereIn('status', ['active', 'inactive'])
+                ->groupBy('harvest_record_id')
+                ->get()
+                ->getResultArray();
+
+            foreach ($allocatedRows as $row) {
+                $allocatedMap[(int) $row['harvest_record_id']] = (float) $row['total_allocated'];
+            }
+        }
+
+        foreach ($records as &$rec) {
+            $total     = (float) $rec['quantity'];
+            $sold      = (float) $rec['quantity_sold'];
+            $allocated = $allocatedMap[(int) $rec['id']] ?? 0.0;
+            $remaining = max(0.0, $total - $sold - $allocated);
+
+            $rec['allocated_qty'] = $allocated;
+            $rec['remaining_qty'] = $remaining;
+        }
+        unset($rec);
+
+        return view('petani/pasar_tambah', [
+            'title'    => 'Tambah Penawaran Hasil Panen',
+            'subtitle' => 'Pilih catatan panen Anda dan lengkapi informasi penjualan',
+            'records'  => $records,
+        ]);
+    }
+
     public function storeListing()
     {
         $userId = (int) session()->get('user_id');
         $rules = [
             'harvest_record_id'  => 'required|integer',
-            'title'              => 'required|min_length[3]|max_length[150]',
             'price_per_unit'     => 'required|decimal|greater_than[0]',
             'quantity_available' => 'required|decimal|greater_than[0]',
             'min_order'          => 'required|decimal|greater_than[0]',
+            'location'           => 'permit_empty|max_length[150]',
+            'image_file'         => 'permit_empty|max_size[image_file,2048]|is_image[image_file]|mime_in[image_file,image/jpg,image/jpeg,image/png,image/webp]',
         ];
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $recordId = (int) $this->request->getPost('harvest_record_id');
+        $recordId     = (int) $this->request->getPost('harvest_record_id');
         $qtyAvailable = (float) $this->request->getPost('quantity_available');
+        $minOrder     = (float) $this->request->getPost('min_order');
 
-        $harvestModel = new HarvestRecordModel();
-        $record = $harvestModel->where('id', $recordId)->where('farmer_id', $userId)->first();
-        if (! $record) {
-            return redirect()->back()->withInput()->with('error', 'Catatan panen tidak ditemukan.');
+        if ($minOrder > $qtyAvailable) {
+            return redirect()->back()->withInput()->with('error', 'Minimal order tidak boleh melebihi jumlah yang dijual.');
         }
 
-        $remaining = (float) $record['quantity'] - (float) $record['quantity_sold'];
-        if ($qtyAvailable > $remaining) {
-            return redirect()->back()->withInput()->with('error', 'Kuantitas ditawarkan melebihi sisa stok panen (' . $remaining . ' ' . $record['unit'] . ').');
+        // Handle optional image upload safely
+        $imagePath = null;
+        $imageFile = $this->request->getFile('image_file');
+        if ($imageFile && $imageFile->isValid() && ! $imageFile->hasMoved()) {
+            $uploadDir = FCPATH . 'uploads/harvest_listings';
+            if (! is_dir($uploadDir)) {
+                mkdir($uploadDir, 0775, true);
+            }
+            $newName = $imageFile->getRandomName();
+            $imageFile->move($uploadDir, $newName);
+            $imagePath = 'uploads/harvest_listings/' . $newName;
+        }
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        // Lock harvest_records row to prevent concurrent overselling
+        $record = $db->query(
+            'SELECT * FROM harvest_records WHERE id = ? AND farmer_id = ? FOR UPDATE',
+            [$recordId, $userId]
+        )->getRowArray();
+
+        if (! $record) {
+            $db->transRollback();
+            return redirect()->back()->withInput()->with('error', 'Catatan panen tidak ditemukan atau bukan milik Anda.');
+        }
+
+        $allocatedRow = $db->table('harvest_listings')
+            ->selectSum('quantity_available', 'total_allocated')
+            ->where('harvest_record_id', $recordId)
+            ->whereIn('status', ['active', 'inactive'])
+            ->get()
+            ->getRowArray();
+
+        $totalPanen     = (float) $record['quantity'];
+        $sudahTerjual   = (float) $record['quantity_sold'];
+        $sudahDitawar   = (float) ($allocatedRow['total_allocated'] ?? 0);
+        $sisaTersedia   = max(0.0, $totalPanen - $sudahTerjual - $sudahDitawar);
+
+        if ($qtyAvailable > $sisaTersedia) {
+            $db->transRollback();
+            return redirect()->back()->withInput()->with(
+                'error',
+                'Jumlah ditawarkan melebihi sisa stok panen yang tersedia (' . number_format($sisaTersedia, 2, ',', '.') . ' ' . $record['unit'] . ').'
+            );
+        }
+
+        $title = trim((string) $this->request->getPost('title'));
+        if ($title === '') {
+            $title = $record['commodity'] . ' - Panen ' . date('d M Y', strtotime($record['harvest_date']));
         }
 
         (new HarvestListingModel())->insert([
             'harvest_record_id'  => $recordId,
             'seller_id'          => $userId,
-            'title'              => trim((string) $this->request->getPost('title')),
+            'title'              => $title,
             'description'        => trim((string) $this->request->getPost('description')),
+            'image_path'         => $imagePath,
             'price_per_unit'     => (float) $this->request->getPost('price_per_unit'),
             'quantity_available' => $qtyAvailable,
             'unit'               => $record['unit'],
-            'min_order'          => (float) $this->request->getPost('min_order'),
+            'min_order'          => $minOrder,
+            'location'           => trim((string) $this->request->getPost('location')) ?: ($record['storage_location'] ?? null),
             'status'             => 'active',
         ]);
 
-        $harvestModel->update($recordId, ['status' => 'listed']);
+        (new HarvestRecordModel())->update($recordId, ['status' => 'listed']);
+
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan penawaran hasil panen.');
+        }
+
+        $db->transCommit();
 
         return redirect()->to('/petani/pasar')->with('success', 'Penawaran hasil panen berhasil dipublikasikan.');
     }
@@ -706,7 +811,7 @@ class PetaniController extends BaseController
     {
         $userId = (int) session()->get('user_id');
         $newStatus = (string) $this->request->getPost('status');
-        $allowed = ['dikonfirmasi', 'diproses', 'selesai', 'ditolak'];
+        $allowed = ['dikonfirmasi', 'diproses', 'dikirim', 'selesai', 'ditolak'];
 
         if (! in_array($newStatus, $allowed, true)) {
             return redirect()->back()->with('error', 'Status pesanan tidak valid.');
