@@ -499,16 +499,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="hidden" name="product_id" value="${escapeHtml(item.product_id)}">
             <input type="hidden" name="estimate_id" value="${escapeHtml(estVal)}">
             <input type="hidden" name="quantity" value="${escapeHtml(item.quantity)}">
-            <div style="margin-bottom:8px;">
-              <input
-                type="text"
-                name="shipping_address"
-                class="sp-input"
-                placeholder="Alamat pengiriman wajib diisi..."
-                value="${escapeHtml(addressVal)}"
-                required
-              >
-            </div>
             <div class="sp-cart-item-actions">
               <button type="button" class="sp-btn sp-btn-outline-green" style="height:34px; font-size:12px; flex:0 0 auto; padding:0 12px;" data-cart-detail="${escapeHtml(item.product_id)}">
                 Detail

@@ -48,8 +48,6 @@ $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) 
     $routes->post('pasar/store', 'PetaniController::storeListing');
     $routes->get('pesanan', 'PetaniController::pesanan');
     $routes->post('pesanan/sales/(:num)/status', 'PetaniController::updateSalesOrderStatus/$1');
-    $routes->get('langganan', 'PetaniController::langganan');
-    $routes->post('langganan/subscribe/(:num)', 'PetaniController::subscribe/$1');
 });
 
 $routes->group('supplier', ['filter' => 'role:supplier'], static function ($routes) {

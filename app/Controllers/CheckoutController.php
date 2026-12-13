@@ -455,6 +455,14 @@ class CheckoutController extends BaseController
         $txModel = new PaymentTransactionModel();
         $tx = $txModel->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->first();
 
+        if ($tx) {
+            $syncedStatus = $this->syncMidtransTransactionStatus($tx);
+            if ($syncedStatus !== null) {
+                $tx['status'] = $syncedStatus;
+                $order['payment_status'] = $syncedStatus;
+            }
+        }
+
         // Check expiration
         if ($tx && $tx['status'] === 'menunggu_pembayaran' && ! empty($tx['expires_at']) && strtotime($tx['expires_at']) < time()) {
             $txModel->update($tx['id'], ['status' => 'kedaluwarsa']);
@@ -562,6 +570,14 @@ class CheckoutController extends BaseController
         $txModel = new PaymentTransactionModel();
         $tx = $txModel->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->first();
 
+        if ($tx) {
+            $syncedStatus = $this->syncMidtransTransactionStatus($tx);
+            if ($syncedStatus !== null) {
+                $tx['status'] = $syncedStatus;
+                $order['payment_status'] = $syncedStatus;
+            }
+        }
+
         if ($tx && $tx['status'] === 'menunggu_pembayaran' && ! empty($tx['expires_at']) && strtotime($tx['expires_at']) < time()) {
             $txModel->update($tx['id'], ['status' => 'kedaluwarsa']);
             (new SupplyOrderModel())->update($orderId, ['payment_status' => 'kedaluwarsa']);
@@ -623,6 +639,14 @@ class CheckoutController extends BaseController
         $items = (new SupplyOrderItemModel())->where('supply_order_id', $orderId)->findAll();
         $tx = (new PaymentTransactionModel())->where('supply_order_id', $orderId)->orderBy('id', 'DESC')->first();
 
+        if ($tx) {
+            $syncedStatus = $this->syncMidtransTransactionStatus($tx);
+            if ($syncedStatus !== null) {
+                $tx['status'] = $syncedStatus;
+                $order['payment_status'] = $syncedStatus;
+            }
+        }
+
         return view('petani/payment_confirmation', [
             'title'    => 'Konfirmasi Pembayaran',
             'subtitle' => 'Pembayaran Anda telah diterima',
@@ -682,5 +706,55 @@ class CheckoutController extends BaseController
         ]);
 
         return ['ok' => true, 'code' => 200, 'message' => 'Updated'];
+    }
+
+    protected function syncMidtransTransactionStatus(array $tx): ?string
+    {
+        if (($tx['payment_method'] ?? '') !== 'midtrans' || ($tx['status'] ?? '') !== 'menunggu_pembayaran') {
+            return null;
+        }
+
+        $midtransOrderId = (string) ($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '');
+        if ($midtransOrderId === '') {
+            return null;
+        }
+
+        try {
+            $statusRes = (new MidtransGatewayService())->getTransactionStatus($midtransOrderId);
+            $transactionStatus = (string) ($statusRes->transaction_status ?? '');
+            $fraudStatus       = (string) ($statusRes->fraud_status ?? '');
+            $paymentType       = (string) ($statusRes->payment_type ?? '');
+            $transactionId     = (string) ($statusRes->transaction_id ?? '');
+
+            $newStatus = match ($transactionStatus) {
+                'settlement'     => 'dibayar',
+                'capture'        => ($fraudStatus === 'accept') ? 'dibayar' : 'menunggu_pembayaran',
+                'pending'        => 'menunggu_pembayaran',
+                'expire'         => 'kedaluwarsa',
+                'deny', 'cancel' => 'ditolak',
+                'refund'         => 'dikembalikan',
+                default          => $tx['status'],
+            };
+
+            if ($newStatus !== $tx['status']) {
+                (new PaymentTransactionModel())->update((int) $tx['id'], [
+                    'status'             => $newStatus,
+                    'transaction_id'     => $transactionId ?: ($tx['transaction_id'] ?? null),
+                    'payment_type'       => $paymentType ?: ($tx['payment_type'] ?? null),
+                    'transaction_status' => $transactionStatus ?: ($tx['transaction_status'] ?? null),
+                    'fraud_status'       => $fraudStatus ?: ($tx['fraud_status'] ?? null),
+                    'paid_at'            => $newStatus === 'dibayar' ? date('Y-m-d H:i:s') : ($tx['paid_at'] ?? null),
+                    'raw_response'       => json_encode($statusRes),
+                ]);
+
+                (new SupplyOrderModel())->update((int) $tx['supply_order_id'], [
+                    'payment_status' => $newStatus,
+                ]);
+            }
+
+            return $newStatus;
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 }

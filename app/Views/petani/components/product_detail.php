@@ -126,20 +126,6 @@ $estimates = $estimates ?? [];
           </div>
 
           <div class="sp-spec-row">
-            <label for="detailShippingAddress" class="sp-spec-label">Alamat Pengiriman</label>
-            <div class="sp-spec-value">
-              <textarea
-                name="shipping_address"
-                id="detailShippingAddress"
-                class="sp-textarea"
-                rows="2"
-                placeholder="Masukkan alamat lengkap pengiriman (jalan/dusun, desa, kecamatan)..."
-                required
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="sp-spec-row">
             <label for="detailQuantityInput" class="sp-spec-label">Kuantitas</label>
             <div class="sp-spec-value">
               <div class="sp-qty-wrap">
