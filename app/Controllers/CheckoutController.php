@@ -175,13 +175,6 @@ class CheckoutController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Metode pembayaran tidak valid.');
         }
 
-        if ($paymentMethod === 'bank_transfer') {
-            $bank = (new BankAccountModel())->where('id', $bankAccountId)->where('is_active', 1)->first();
-            if (! $bank) {
-                return redirect()->back()->withInput()->with('error', 'Silakan pilih rekening bank tujuan.');
-            }
-        }
-
         if (! is_array($postedItems) || empty($postedItems)) {
             return redirect()->to('/petani/saprotan')->with('error', 'Tidak ada produk yang diproses.');
         }
@@ -203,7 +196,6 @@ class CheckoutController extends BaseController
 
         $createdOrderIds = [];
         $orderedProductIds = [];
-        $qrisService = new QrisGatewayService();
 
         foreach ($postedItems as $supplierId => $productsQty) {
             $supplierId = (int) $supplierId;
@@ -351,21 +343,7 @@ class CheckoutController extends BaseController
                 'expires_at'       => $expiresAt,
             ];
 
-            if ($paymentMethod === 'qris') {
-                $qrisRes = $qrisService->createQrisTransaction($txCode, $totalPayable, [
-                    'name'  => $recipientName,
-                    'phone' => $recipientPhone,
-                ]);
-                if (! ($qrisRes['success'] ?? false)) {
-                    $db->transRollback();
-                    return redirect()->back()->withInput()->with('error', 'Gagal membuat transaksi QRIS: ' . ($qrisRes['error'] ?? 'Unknown error'));
-                }
-                $txData['gateway_name'] = $qrisRes['gateway_name'];
-                $txData['gateway_transaction_id'] = $qrisRes['gateway_transaction_id'];
-                $txData['qris_string'] = $qrisRes['qris_string'];
-                $txData['qris_url'] = $qrisRes['qris_url'];
-                $txData['raw_response'] = $qrisRes['raw_response'];
-            } elseif ($paymentMethod === 'midtrans') {
+            if ($paymentMethod === 'midtrans') {
                 try {
                     $midtransService = new MidtransGatewayService();
                     $snapParams = [
