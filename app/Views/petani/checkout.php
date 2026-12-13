@@ -136,42 +136,6 @@
             </div>
           </div>
         <?php endforeach; ?>
-
-        <!-- Metode Pembayaran -->
-        <div class="card" style="border-radius:12px;border:1px solid #e5e7eb;padding:20px;background:#fff;">
-          <h3 style="margin:0 0 16px;font-size:18px;color:#111827;">Metode Pembayaran (Midtrans)</h3>
-          <input type="hidden" name="payment_method" value="midtrans">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:10px;">
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="qris" checked>
-              <span><strong>QRIS</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="bca_va">
-              <span><strong>BCA Virtual Account</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="bni_va">
-              <span><strong>BNI Virtual Account</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="bri_va">
-              <span><strong>BRI Virtual Account</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="echannel">
-              <span><strong>Mandiri VA</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="gopay">
-              <span><strong>GoPay</strong></span>
-            </label>
-            <label style="border:1px solid #d1d5db;border-radius:8px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;">
-              <input type="radio" name="midtrans_channel" value="shopeepay">
-              <span><strong>ShopeePay</strong></span>
-            </label>
-          </div>
-        </div>
       </div>
 
       <!-- Right Column: Ringkasan Total -->

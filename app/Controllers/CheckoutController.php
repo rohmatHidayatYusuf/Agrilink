@@ -198,11 +198,8 @@ class CheckoutController extends BaseController
         $configModel = new PaymentConfigModel();
 
         $useUniqueCode = $configModel->getValue('use_unique_code', '1') === '1';
-        $expiryMinutes = (int) ($configModel->getValue(
-            $paymentMethod === 'qris' ? 'qris_expiry_minutes' : 'payment_expiry_minutes',
-            $paymentMethod === 'qris' ? '15' : '1440'
-        ));
-        $expiresAt = date('Y-m-d H:i:s', strtotime('+' . max(5, $expiryMinutes) . ' minutes'));
+        $expiryMinutes = 1440; // 24 jam
+        $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
 
         $createdOrderIds = [];
         $orderedProductIds = [];
@@ -370,19 +367,12 @@ class CheckoutController extends BaseController
                 $txData['raw_response'] = $qrisRes['raw_response'];
             } elseif ($paymentMethod === 'midtrans') {
                 try {
-                    $allowedChannels = ['qris', 'bca_va', 'bni_va', 'bri_va', 'echannel', 'gopay', 'shopeepay'];
-                    $midtransChannel = (string) $this->request->getPost('midtrans_channel');
-                    if (! in_array($midtransChannel, $allowedChannels, true)) {
-                        $midtransChannel = 'qris';
-                    }
-
                     $midtransService = new MidtransGatewayService();
                     $snapParams = [
                         'transaction_details' => [
                             'order_id'     => $txCode,
                             'gross_amount' => (int) round($totalPayable),
                         ],
-                        'enabled_payments' => [$midtransChannel],
                         'customer_details' => [
                             'first_name' => $recipientName,
                             'phone'      => $recipientPhone,
@@ -392,6 +382,10 @@ class CheckoutController extends BaseController
                             'finish'   => base_url('payment/finish'),
                             'unfinish' => base_url('payment/unfinish'),
                             'error'    => base_url('payment/error'),
+                        ],
+                        'expiry' => [
+                            'unit'     => 'hours',
+                            'duration' => 24,
                         ],
                     ];
                     $snapRes = $midtransService->createTransaction($snapParams);
