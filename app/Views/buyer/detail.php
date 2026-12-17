@@ -88,4 +88,51 @@ $canBuy = ($item['status'] === 'active' && $avail > 0);
     </div>
   </div>
 </div>
+
+<div class="card" style="margin-top: 1.25rem;">
+  <div class="card-header">
+    <h3>Spesifikasi &amp; Deskripsi Produk</h3>
+  </div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--slate-200);">
+      <div>
+        <div style="font-size:0.75rem;color:var(--slate-500);">Komoditas</div>
+        <div style="font-weight:600;color:var(--slate-900);"><?= esc($item['commodity'] ?? '-') ?></div>
+      </div>
+      <div>
+        <div style="font-size:0.75rem;color:var(--slate-500);">Petani Penjual</div>
+        <div style="font-weight:600;color:var(--slate-900);"><?= esc($item['seller_name'] ?? '-') ?></div>
+      </div>
+      <?php if (! empty($item['location'])): ?>
+        <div>
+          <div style="font-size:0.75rem;color:var(--slate-500);">Lokasi</div>
+          <div style="font-weight:600;color:var(--slate-900);"><?= esc($item['location']) ?></div>
+        </div>
+      <?php endif; ?>
+      <?php if (! empty($item['harvest_date'])): ?>
+        <div>
+          <div style="font-size:0.75rem;color:var(--slate-500);">Tanggal Panen</div>
+          <div style="font-weight:600;color:var(--slate-900);"><?= esc($item['harvest_date']) ?></div>
+        </div>
+      <?php endif; ?>
+      <?php if (! empty($item['quality_notes'])): ?>
+        <div>
+          <div style="font-size:0.75rem;color:var(--slate-500);">Kualitas / Grade</div>
+          <div style="font-weight:600;color:var(--slate-900);"><?= esc($item['quality_notes']) ?></div>
+        </div>
+      <?php endif; ?>
+      <div>
+        <div style="font-size:0.75rem;color:var(--slate-500);">Satuan &amp; Minimal Order</div>
+        <div style="font-weight:600;color:var(--slate-900);"><?= number_format((float) ($item['min_order'] ?? 1), 2, ',', '.') ?> <?= esc($item['unit'] ?? 'kg') ?></div>
+      </div>
+    </div>
+
+    <div>
+      <h4 style="font-size:0.9rem;font-weight:700;color:var(--slate-800);margin-bottom:0.5rem;">Deskripsi Produk</h4>
+      <p style="font-size:0.875rem;color:var(--slate-600);line-height:1.6;margin:0;">
+        <?= ! empty($item['description']) ? nl2br(esc($item['description'])) : 'Tidak ada deskripsi tambahan dari petani.' ?>
+      </p>
+    </div>
+  </div>
+</div>
 <?= $this->endSection() ?>

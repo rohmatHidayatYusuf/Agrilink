@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <div style="margin-bottom: 1.25rem;">
-  <button type="button" class="btn btn-primary" data-modal-open="modalTambahProduk">+ Tambah Produk Saprotan</button>
+  <a href="<?= base_url('supplier/katalog/tambah') ?>" class="btn btn-primary">+ Tambah Produk Saprotan</a>
 </div>
 
 <div class="card">
@@ -81,58 +81,4 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modalTambahProduk">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>Tambah Produk Saprotan</h3>
-      <button type="button" class="modal-close" data-modal-close>&times;</button>
-    </div>
-    <form action="<?= base_url('supplier/katalog/store') ?>" method="post" enctype="multipart/form-data">
-      <?= csrf_field() ?>
-      <div class="modal-body">
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label">Nama Produk</label>
-          <input type="text" name="name" class="form-control" required>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
-          <div class="form-group">
-            <label class="form-label">Kategori</label>
-            <select name="category" class="form-control">
-              <option value="Benih">Benih</option>
-              <option value="Pupuk">Pupuk</option>
-              <option value="Pestisida">Pestisida</option>
-              <option value="Alat">Alat</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Satuan</label>
-            <input type="text" name="unit" class="form-control" value="kg" required>
-          </div>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
-          <div class="form-group">
-            <label class="form-label">Harga (Rp)</label>
-            <input type="number" step="100" min="100" name="price" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Stok Awal</label>
-            <input type="number" step="0.01" min="0" name="stock" class="form-control" required>
-          </div>
-        </div>
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label">Gambar Produk (JPG/PNG/WEBP, maks. 2MB)</label>
-          <input type="file" name="image" class="form-control" accept="image/png,image/jpeg,image/webp">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Deskripsi</label>
-          <textarea name="description" class="form-control" rows="2"></textarea>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" data-modal-close>Batal</button>
-        <button type="submit" class="btn btn-primary">Simpan Produk</button>
-      </div>
-    </form>
-  </div>
-</div>
 <?= $this->endSection() ?>

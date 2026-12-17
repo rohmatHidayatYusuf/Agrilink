@@ -76,12 +76,7 @@ $cartCount   = (int) ($cartCount ?? 0);
   </header>
 
   <main class="sp-main">
-    <?php if (session()->getFlashdata('success')): ?>
-      <div class="alert alert-success mb-3"><?= esc(session()->getFlashdata('success')) ?></div>
-    <?php endif; ?>
-    <?php if (session()->getFlashdata('error')): ?>
-      <div class="alert alert-danger mb-3"><?= esc(session()->getFlashdata('error')) ?></div>
-    <?php endif; ?>
+
 
     <!-- Filter & Sort Bar -->
     <form action="<?= base_url('buyer/katalog') ?>" method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin-bottom:16px;">
@@ -119,8 +114,8 @@ $cartCount   = (int) ($cartCount ?? 0);
             $img = trim((string) ($item['image_path'] ?? ''));
             $imgUrl = $img !== '' ? (str_starts_with($img, 'http') ? $img : base_url($img)) : '';
           ?>
-          <article class="sp-card">
-            <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" class="sp-card-media" style="display:block;text-decoration:none;">
+          <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" class="sp-card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
+            <div class="sp-card-media">
               <?php if ($imgUrl !== ''): ?>
                 <img src="<?= esc($imgUrl) ?>" alt="<?= esc($item['title']) ?>" loading="lazy">
               <?php else: ?>
@@ -129,14 +124,10 @@ $cartCount   = (int) ($cartCount ?? 0);
                 </div>
               <?php endif; ?>
               <span class="sp-cat-badge"><?= esc($item['commodity']) ?></span>
-            </a>
+            </div>
 
             <div class="sp-card-body">
-              <h3 class="sp-card-title">
-                <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" style="color:inherit;text-decoration:none;">
-                  <?= esc($item['title']) ?>
-                </a>
-              </h3>
+              <h3 class="sp-card-title"><?= esc($item['title']) ?></h3>
               <div class="sp-card-supplier">Petani: <?= esc($item['seller_name']) ?></div>
               <?php if (! empty($item['location'])): ?>
                 <div class="sp-card-supplier" style="font-size:11px;">Lokasi: <?= esc($item['location']) ?></div>
@@ -151,22 +142,8 @@ $cartCount   = (int) ($cartCount ?? 0);
                 <span>Stok: <strong><?= number_format((float) $item['quantity_available'], 2, ',', '.') ?> <?= esc($item['unit']) ?></strong></span>
                 <span>Min: <?= number_format((float) $item['min_order'], 2, ',', '.') ?></span>
               </div>
-
-              <div class="sp-card-actions" style="margin-top:auto;padding-top:10px;display:flex;gap:8px;">
-                <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" class="sp-btn sp-btn-outline-green" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">
-                  Detail
-                </a>
-                <form action="<?= base_url('buyer/keranjang/add') ?>" method="post" style="flex:1;margin:0;">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="harvest_listing_id" value="<?= (int) $item['id'] ?>">
-                  <input type="hidden" name="quantity" value="<?= (float) $item['min_order'] ?>">
-                  <button type="submit" class="sp-btn sp-btn-solid-green" style="width:100%;">
-                    + Keranjang
-                  </button>
-                </form>
-              </div>
             </div>
-          </article>
+          </a>
         <?php endforeach; ?>
       </div>
 

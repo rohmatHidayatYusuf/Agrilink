@@ -46,6 +46,14 @@ class SupplierController extends BaseController
         ]);
     }
 
+    public function createProduct()
+    {
+        return view('supplier/katalog_tambah', [
+            'title'    => 'Tambah Produk Saprotan',
+            'subtitle' => 'Lengkapi informasi produk seperti di Seller Center',
+        ]);
+    }
+
     public function storeProduct()
     {
         $userId = (int) session()->get('user_id');
@@ -64,16 +72,48 @@ class SupplierController extends BaseController
 
         $imagePath = $this->handleProductImageUpload();
 
+        $description = trim((string) $this->request->getPost('description'));
+        $metaLines = [];
+        $brand = trim((string) $this->request->getPost('brand'));
+        $condition = trim((string) $this->request->getPost('condition'));
+        $sku = trim((string) $this->request->getPost('sku'));
+        $minOrder = trim((string) $this->request->getPost('min_order'));
+        $weight = trim((string) $this->request->getPost('weight'));
+
+        if ($brand !== '') {
+            $metaLines[] = 'Merek: ' . $brand;
+        }
+        if ($condition !== '') {
+            $metaLines[] = 'Kondisi: ' . $condition;
+        }
+        if ($sku !== '') {
+            $metaLines[] = 'SKU: ' . $sku;
+        }
+        if ($minOrder !== '') {
+            $metaLines[] = 'Min. Pembelian: ' . $minOrder;
+        }
+        if ($weight !== '') {
+            $metaLines[] = 'Berat: ' . $weight . ' gram';
+        }
+        if ($metaLines !== []) {
+            $description = ($description !== '' ? $description . "\n\n" : '') . implode(' | ', $metaLines);
+        }
+
+        $status = (string) $this->request->getPost('status');
+        if (! in_array($status, ['active', 'inactive'], true)) {
+            $status = 'active';
+        }
+
         (new ProductModel())->insert([
             'supplier_id' => $userId,
             'name'        => trim((string) $this->request->getPost('name')),
             'category'    => trim((string) $this->request->getPost('category')),
-            'description' => trim((string) $this->request->getPost('description')),
+            'description' => $description,
             'price'       => (float) $this->request->getPost('price'),
             'unit'        => trim((string) $this->request->getPost('unit')),
             'stock'       => (float) $this->request->getPost('stock'),
             'image'       => $imagePath,
-            'status'      => 'active',
+            'status'      => $status,
         ]);
 
         return redirect()->to('/supplier/katalog')->with('success', 'Produk berhasil ditambahkan ke katalog.');

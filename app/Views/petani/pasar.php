@@ -68,7 +68,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
           <div class="form-group">
             <label class="form-label">Harga per Satuan (Rp)</label>
-            <input type="number" step="100" min="100" name="price_per_unit" class="form-control" required>
+            <input type="number" step="1" min="100" name="price_per_unit" class="form-control" required>
           </div>
           <div class="form-group">
             <label class="form-label">Kuantitas Ditawarkan</label>

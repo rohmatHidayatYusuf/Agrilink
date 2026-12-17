@@ -54,6 +54,7 @@ $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) 
 $routes->group('supplier', ['filter' => 'role:supplier'], static function ($routes) {
     $routes->get('dashboard', 'SupplierController::dashboard');
     $routes->get('katalog', 'SupplierController::katalog');
+    $routes->get('katalog/tambah', 'SupplierController::createProduct');
     $routes->post('katalog/store', 'SupplierController::storeProduct');
     $routes->post('katalog/update/(:num)', 'SupplierController::updateProduct/$1');
     $routes->get('pesanan', 'SupplierController::pesanan');

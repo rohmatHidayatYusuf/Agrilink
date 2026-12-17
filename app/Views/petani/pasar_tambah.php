@@ -155,7 +155,7 @@
 
         <div class="form-group">
           <label class="form-label">Harga Jual per <span class="unit-label">kg</span> (Rp) *</label>
-          <input type="number" step="100" min="1" name="price_per_unit" id="inputPrice" class="form-control" value="<?= esc(old('price_per_unit')) ?>" required>
+          <input type="number" step="1" min="1" name="price_per_unit" id="inputPrice" class="form-control" value="<?= esc(old('price_per_unit')) ?>" required>
         </div>
 
         <div class="form-group">
