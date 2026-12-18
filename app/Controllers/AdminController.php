@@ -69,6 +69,38 @@ class AdminController extends BaseController
         return redirect()->to('/admin/users')->with('success', 'Status pengguna berhasil diperbarui.');
     }
 
+    public function verifyUser(int $id)
+    {
+        $adminId = (int) session()->get('user_id');
+        $status = (string) $this->request->getPost('verification_status');
+        $notes = trim((string) $this->request->getPost('verification_notes'));
+
+        if (! in_array($status, ['verified', 'rejected'], true)) {
+            return redirect()->back()->with('error', 'Status verifikasi tidak valid.');
+        }
+
+        $userModel = new UserModel();
+        $user = $userModel->find($id);
+        if (! $user) {
+            return redirect()->back()->with('error', 'Pengguna tidak ditemukan.');
+        }
+
+        $userModel->update($id, [
+            'verification_status' => $status,
+            'verification_notes'  => $status === 'rejected' ? $notes : null,
+        ]);
+
+        (new AdminAuditLogModel())->insert([
+            'admin_id'    => $adminId,
+            'action'      => 'verify_user_ktp',
+            'target_type' => 'user',
+            'target_id'   => $id,
+            'details'     => 'Verifikasi KTP diubah menjadi ' . $status . ($notes !== '' ? ' (' . $notes . ')' : ''),
+        ]);
+
+        return redirect()->to('/admin/users')->with('success', 'Status verifikasi KTP pengguna berhasil diperbarui.');
+    }
+
     public function moderasi()
     {
         $products = (new ProductModel())->select('products.*, users.nama_lengkap as supplier_name')

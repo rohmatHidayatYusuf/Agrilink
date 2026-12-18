@@ -21,6 +21,9 @@ class UserModel extends Model
         'telepon',
         'alamat',
         'foto_profil',
+        'ktp_image',
+        'verification_status',
+        'verification_notes',
         'status',
     ];
 

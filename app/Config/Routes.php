@@ -16,6 +16,7 @@ $routes->get('logout', 'AuthController::logout');
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('profile', 'AuthController::profile');
     $routes->post('profile', 'AuthController::updateProfile');
+    $routes->post('profile/ktp', 'AuthController::uploadKtp');
 });
 
 $routes->group('petani', ['filter' => 'role:petani'], static function ($routes) {
@@ -84,6 +85,7 @@ $routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {
     $routes->get('dashboard', 'AdminController::dashboard');
     $routes->get('users', 'AdminController::users');
     $routes->post('users/toggle/(:num)', 'AdminController::toggleUserStatus/$1');
+    $routes->post('users/verify/(:num)', 'AdminController::verifyUser/$1');
     $routes->get('moderasi', 'AdminController::moderasi');
     $routes->post('moderasi/(:alpha)/(:num)', 'AdminController::moderateItem/$1/$2');
     $routes->get('audit', 'AdminController::audit');

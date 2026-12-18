@@ -159,6 +159,47 @@ class AuthController extends BaseController
         return redirect()->to('/profile')->with('success', 'Profil berhasil diperbarui.');
     }
 
+    public function uploadKtp()
+    {
+        $role = session()->get('user_role');
+        if (! in_array($role, ['petani', 'supplier'], true)) {
+            return redirect()->to('/profile')->with('error', 'Verifikasi KTP hanya untuk peran Petani dan Supplier.');
+        }
+
+        $rules = [
+            'ktp_image' => [
+                'rules'  => 'uploaded[ktp_image]|is_image[ktp_image]|mime_in[ktp_image,image/jpg,image/jpeg,image/png,image/webp]|max_size[ktp_image,2048]',
+                'errors' => [
+                    'uploaded' => 'File foto KTP wajib dipilih.',
+                    'is_image' => 'File harus berupa gambar.',
+                    'mime_in'  => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+                    'max_size' => 'Ukuran file maksimal 2MB.',
+                ],
+            ],
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+
+        $file = $this->request->getFile('ktp_image');
+        $uploadDir = FCPATH . 'uploads/ktp';
+        if (! is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+
+        $newName = 'ktp_' . session()->get('user_id') . '_' . time() . '.' . $file->getExtension();
+        $file->move($uploadDir, $newName);
+
+        (new UserModel())->update((int) session()->get('user_id'), [
+            'ktp_image'           => 'uploads/ktp/' . $newName,
+            'verification_status' => 'pending',
+            'verification_notes'  => null,
+        ]);
+
+        return redirect()->to('/profile')->with('success', 'Foto KTP berhasil diunggah dan sedang menunggu verifikasi Admin.');
+    }
+
     private function setUserSession(array $user): void
     {
         $initials = '';

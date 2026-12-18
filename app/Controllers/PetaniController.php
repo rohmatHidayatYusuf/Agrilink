@@ -682,6 +682,11 @@ class PetaniController extends BaseController
     public function storeListing()
     {
         $userId = (int) session()->get('user_id');
+        $user = (new \App\Models\UserModel())->find($userId);
+        if (! $user || ($user['verification_status'] ?? 'unverified') !== 'verified') {
+            return redirect()->to('/profile')->with('error', 'Akun Anda harus terverifikasi KTP oleh Admin sebelum dapat menjual hasil panen.');
+        }
+
         $rules = [
             'harvest_record_id'  => 'required|integer',
             'price_per_unit'     => 'required|decimal|greater_than[0]',

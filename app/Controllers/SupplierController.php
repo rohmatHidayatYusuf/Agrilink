@@ -57,6 +57,11 @@ class SupplierController extends BaseController
     public function storeProduct()
     {
         $userId = (int) session()->get('user_id');
+        $user = (new \App\Models\UserModel())->find($userId);
+        if (! $user || ($user['verification_status'] ?? 'unverified') !== 'verified') {
+            return redirect()->to('/profile')->with('error', 'Akun Anda harus terverifikasi KTP oleh Admin sebelum dapat mengupload produk.');
+        }
+
         $rules = [
             'name'     => 'required|min_length[2]|max_length[150]',
             'category' => 'required|max_length[50]',
