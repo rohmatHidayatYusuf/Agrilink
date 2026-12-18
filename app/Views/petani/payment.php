@@ -1,97 +1,89 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="container-fluid" style="max-width: 820px; margin: 0 auto;">
-  <?php if (session()->getFlashdata('success')): ?>
-    <div class="alert alert-success mb-3"><?= esc(session()->getFlashdata('success')) ?></div>
-  <?php endif; ?>
-  <?php if (session()->getFlashdata('error')): ?>
-    <div class="alert alert-danger mb-3"><?= esc(session()->getFlashdata('error')) ?></div>
-  <?php endif; ?>
-
-  <div class="card" style="border-radius:12px;border:1px solid #e5e7eb;padding:24px;background:#fff;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f3f4f6;padding-bottom:14px;margin-bottom:18px;">
+<div class="mx-auto" style="max-width: 820px;">
+  <div class="card border shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
       <div>
-        <h3 style="margin:0;font-size:20px;color:#111827;">Pembayaran Pesanan <?= esc($order['order_number']) ?></h3>
-        <div style="font-size:13px;color:#6b7280;">Supplier: <?= esc($order['supplier_name']) ?></div>
+        <h3 class="h5 fw-bold mb-0">Pembayaran Pesanan <?= esc($order['order_number']) ?></h3>
+        <div class="small text-secondary">Supplier: <?= esc($order['supplier_name']) ?></div>
       </div>
-      <span style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;" id="payStatusBadge">
+      <span class="badge text-bg-warning rounded-pill px-3 py-2" id="payStatusBadge">
         <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
       </span>
     </div>
 
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:13px;color:#166534;">Total yang Harus Dibayar</div>
-        <div style="font-size:26px;font-weight:800;color:#15803d;">Rp <?= number_format((float) ($tx['total_payable'] ?? $order['total_amount']), 0, ',', '.') ?></div>
-        <?php if (! empty($tx['unique_code'])): ?>
-          <div style="font-size:12px;color:#166534;">Termasuk kode unik Rp <?= number_format((float) $tx['unique_code'], 0, ',', '.') ?></div>
+    <div class="card-body p-4">
+      <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="small text-success-emphasis">Total yang Harus Dibayar</div>
+          <div class="fs-3 fw-bold text-primary">Rp <?= number_format((float) ($tx['total_payable'] ?? $order['total_amount']), 0, ',', '.') ?></div>
+          <?php if (! empty($tx['unique_code'])): ?>
+            <div class="small text-success-emphasis">Termasuk kode unik Rp <?= number_format((float) $tx['unique_code'], 0, ',', '.') ?></div>
+          <?php endif; ?>
+        </div>
+        <?php if (! empty($tx['expires_at'])): ?>
+          <?php
+            $expiryDt = new \DateTime($tx['expires_at'], new \DateTimeZone('UTC'));
+            $expiryDt->setTimezone(new \DateTimeZone('Asia/Jakarta'));
+            $remainingSeconds = max(0, $expiryDt->getTimestamp() - time());
+          ?>
+          <div class="text-sm-end">
+            <div class="small text-secondary">Batas Waktu Pembayaran</div>
+            <div class="fw-bold text-dark" id="expiryText"><?= esc($expiryDt->format('Y-m-d H:i:s')) ?> WIB</div>
+            <div class="small text-danger fw-semibold" id="countdownTimer"></div>
+          </div>
         <?php endif; ?>
       </div>
-      <?php if (! empty($tx['expires_at'])): ?>
-        <?php
-          $expiryDt = new \DateTime($tx['expires_at'], new \DateTimeZone('UTC'));
-          $expiryDt->setTimezone(new \DateTimeZone('Asia/Jakarta'));
-          $remainingSeconds = max(0, $expiryDt->getTimestamp() - time());
-        ?>
-        <div style="text-align:right;">
-          <div style="font-size:12px;color:#4b5563;">Batas Waktu Pembayaran</div>
-          <div style="font-weight:700;color:#111827;" id="expiryText"><?= esc($expiryDt->format('Y-m-d H:i:s')) ?> WIB</div>
-          <div style="font-size:12px;color:#dc2626;font-weight:600;" id="countdownTimer"></div>
-        </div>
-      <?php endif; ?>
-    </div>
 
-    <?php if ($order['payment_method'] === 'midtrans'): ?>
-      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:10px;padding:24px;margin-bottom:20px;">
-        <h4 style="margin:0 0 6px;">Pembayaran Online</h4>
-        <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">
-          Order ID: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
-        </div>
+      <?php if ($order['payment_method'] === 'midtrans'): ?>
+        <div class="text-center border rounded-3 p-4 mb-4">
+          <h4 class="h6 fw-bold mb-1">Pembayaran Online</h4>
+          <div class="small text-secondary mb-3">
+            Order ID: <strong><?= esc($tx['midtrans_order_id'] ?? $tx['transaction_code'] ?? '-') ?></strong>
+          </div>
 
-        <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
-          <?php if (! empty($tx['snap_token'])): ?>
-            <button type="button" id="pay-button" class="btn btn-primary" style="background:#1d4ed8;border-color:#1d4ed8;padding:12px 24px;font-size:15px;font-weight:600;">
-              Bayar Sekarang
-            </button>
-          <?php endif; ?>
+          <?php if ($order['payment_status'] === 'menunggu_pembayaran'): ?>
+            <?php if (! empty($tx['snap_token'])): ?>
+              <button type="button" id="pay-button" class="btn btn-primary btn-lg px-4 fw-semibold">
+                <i class="bi bi-credit-card me-1"></i> Bayar Sekarang
+              </button>
+            <?php endif; ?>
 
-          <?php if (! empty($tx['redirect_url'])): ?>
-            <div style="margin-top:12px;font-size:13px;">
-              Atau buka halaman pembayaran langsung:
-              <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">
-                Buka Midtrans Snap
-              </a>
+            <?php if (! empty($tx['redirect_url'])): ?>
+              <div class="mt-3 small">
+                Atau buka halaman pembayaran langsung:
+                <a href="<?= esc($tx['redirect_url']) ?>" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline">
+                  Buka Midtrans Snap
+                </a>
+              </div>
+            <?php endif; ?>
+
+            <div class="mt-3 small text-secondary">
+              Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
+            </div>
+          <?php elseif ($order['payment_status'] === 'dibayar'): ?>
+            <div class="text-success fw-semibold">Pembayaran telah diterima!</div>
+          <?php else: ?>
+            <div class="text-danger fw-semibold">
+              Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
             </div>
           <?php endif; ?>
+        </div>
+      <?php endif; ?>
 
-          <div style="margin-top:14px;font-size:13px;color:#4b5563;">
-            Status pembayaran akan diperbarui otomatis setelah transaksi selesai.
-          </div>
-        <?php elseif ($order['payment_status'] === 'dibayar'): ?>
-          <div style="color:#15803d;font-weight:600;font-size:14px;">
-            Pembayaran telah diterima!
-          </div>
-        <?php else: ?>
-          <div style="color:#b91c1c;font-weight:600;font-size:14px;">
-            Status pembayaran: <?= esc(strtoupper(str_replace('_', ' ', $order['payment_status']))) ?>
-          </div>
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <a href="<?= base_url('petani/pesanan') ?>" class="btn btn-outline-secondary">Kembali ke Pesanan Saya</a>
+        <?php if ($order['payment_status'] === 'dibayar'): ?>
+          <a href="<?= base_url('petani/payment/' . $order['id'] . '/confirmation') ?>" class="btn btn-primary">Lihat Halaman Konfirmasi</a>
         <?php endif; ?>
       </div>
-    <?php endif; ?>
-
-    <div style="margin-top:18px;display:flex;justify-content:space-between;">
-      <a href="<?= base_url('petani/pesanan') ?>" class="btn btn-secondary">Kembali ke Pesanan Saya</a>
-      <?php if ($order['payment_status'] === 'dibayar'): ?>
-        <a href="<?= base_url('petani/payment/' . $order['id'] . '/confirmation') ?>" class="btn btn-primary" style="background:#15803d;border-color:#15803d;">Lihat Halaman Konfirmasi</a>
-      <?php endif; ?>
     </div>
   </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  // Remove ordered items from localStorage cart
   const orderedIds = <?= json_encode($orderedIds ?? []) ?>;
   if (Array.isArray(orderedIds) && orderedIds.length > 0) {
     try {
@@ -102,7 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  // Countdown timer
   let remainingSeconds = <?= (int) ($remainingSeconds ?? 0) ?>;
   const timerEl = document.getElementById('countdownTimer');
   if (timerEl && remainingSeconds > 0) {
@@ -121,7 +112,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateTimer, 1000);
   }
 
-  // Poll QRIS / Midtrans status
   <?php if (in_array($order['payment_method'], ['qris', 'midtrans'], true) && $order['payment_status'] === 'menunggu_pembayaran'): ?>
   setInterval(async () => {
     try {
@@ -158,9 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         onError: function () {
           alert('Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.');
         },
-        onClose: function () {
-          // User closed the popup without finishing payment
-        }
+        onClose: function () {}
       });
     });
   });

@@ -22,137 +22,136 @@ $isActive = static function (string $prefix) use ($currentUri): string {
     return str_starts_with($currentUri, $prefix) ? 'active' : '';
 };
 ?>
-<aside class="app-sidebar" id="appSidebar">
-  <div class="sidebar-header">
-    <a href="<?= base_url($role . '/dashboard') ?>" class="sidebar-brand">
-      <div class="brand-icon">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/><path d="M12 18V8"/><path d="M12 12c-2.5-2.5-4-1-5 1"/><path d="M12 9c2.5-2.5 4-1 5 1"/></svg>
-      </div>
-      <span class="brand-title">Agri<span>Link</span></span>
+<aside class="app-sidebar offcanvas-lg offcanvas-start bg-white border-end d-flex flex-column flex-shrink-0" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+  <div class="offcanvas-header d-lg-none border-bottom">
+    <a href="<?= base_url($role . '/dashboard') ?>" class="d-flex align-items-center gap-2 text-decoration-none">
+      <span class="brand-icon"><i class="bi bi-flower1"></i></span>
+      <span class="brand-title fw-bold fs-5 text-dark">Agri<span class="text-primary">Link</span></span>
+    </a>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Tutup Menu"></button>
+  </div>
+
+  <div class="sidebar-header d-none d-lg-flex align-items-center px-3 border-bottom" style="height: 64px;">
+    <a href="<?= base_url($role . '/dashboard') ?>" class="d-flex align-items-center gap-2 text-decoration-none">
+      <span class="brand-icon"><i class="bi bi-flower1"></i></span>
+      <span class="brand-title fw-bold fs-5 text-dark" id="appSidebarLabel">Agri<span class="text-primary">Link</span></span>
     </a>
   </div>
 
-  <div class="sidebar-role-indicator">
-    <span class="role-info-label">Peran Aktif</span>
-    <span class="role-info-value"><?= esc($roleLabels[$role] ?? strtoupper($role)) ?></span>
+  <div class="px-3 pt-3 pb-2">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 bg-success-subtle border border-success-subtle">
+      <span class="small fw-semibold text-success-emphasis">Peran Aktif</span>
+      <span class="badge text-bg-primary"><?= esc($roleLabels[$role] ?? strtoupper($role)) ?></span>
+    </div>
   </div>
 
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav nav nav-pills flex-column gap-1 px-3 py-2 flex-grow-1 overflow-y-auto">
     <?php if ($role === 'petani'): ?>
       <div class="nav-section-title">Usaha Tani</div>
 
-      <a href="<?= base_url('petani/dashboard') ?>" class="nav-item <?= $isActive('petani/dashboard') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <a href="<?= base_url('petani/dashboard') ?>" class="nav-link <?= $isActive('petani/dashboard') ?>">
+        <i class="bi bi-grid-1x2"></i>
         <span>Dashboard Petani</span>
       </a>
-
-      <a href="<?= base_url('petani/lahan') ?>" class="nav-item <?= $isActive('petani/lahan') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <a href="<?= base_url('petani/lahan') ?>" class="nav-link <?= $isActive('petani/lahan') ?>">
+        <i class="bi bi-map"></i>
         <span>Perencanaan Lahan</span>
       </a>
-
-      <a href="<?= base_url('petani/estimasi') ?>" class="nav-item <?= $isActive('petani/estimasi') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+      <a href="<?= base_url('petani/estimasi') ?>" class="nav-link <?= $isActive('petani/estimasi') ?>">
+        <i class="bi bi-calculator"></i>
         <span>Estimasi Modal</span>
       </a>
-
-      <a href="<?= base_url('petani/saprotan') ?>" class="nav-item <?= $isActive('petani/saprotan') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <a href="<?= base_url('petani/saprotan') ?>" class="nav-link <?= $isActive('petani/saprotan') ?>">
+        <i class="bi bi-cart3"></i>
         <span>Marketplace Saprotan</span>
       </a>
-
-      <a href="<?= base_url('petani/panen') ?>" class="nav-item <?= $isActive('petani/panen') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <a href="<?= base_url('petani/panen') ?>" class="nav-link <?= $isActive('petani/panen') ?>">
+        <i class="bi bi-clipboard2-data"></i>
         <span>Pencatatan Panen</span>
       </a>
-
-      <a href="<?= base_url('petani/pasar') ?>" class="nav-item <?= $isActive('petani/pasar') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <a href="<?= base_url('petani/pasar') ?>" class="nav-link <?= $isActive('petani/pasar') ?>">
+        <i class="bi bi-shop"></i>
         <span>Pasar Hasil Tani (Jual)</span>
       </a>
-
-      <a href="<?= base_url('petani/pesanan') ?>" class="nav-item <?= $isActive('petani/pesanan') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-        <span>Pesanan & Transaksi</span>
+      <a href="<?= base_url('petani/pesanan') ?>" class="nav-link <?= $isActive('petani/pesanan') ?>">
+        <i class="bi bi-inbox"></i>
+        <span>Pesanan &amp; Transaksi</span>
       </a>
 
     <?php elseif ($role === 'supplier'): ?>
       <div class="nav-section-title">Supplier</div>
 
-      <a href="<?= base_url('supplier/dashboard') ?>" class="nav-item <?= $isActive('supplier/dashboard') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <a href="<?= base_url('supplier/dashboard') ?>" class="nav-link <?= $isActive('supplier/dashboard') ?>">
+        <i class="bi bi-grid-1x2"></i>
         <span>Dashboard Supplier</span>
       </a>
-
-      <a href="<?= base_url('supplier/katalog') ?>" class="nav-item <?= $isActive('supplier/katalog') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <a href="<?= base_url('supplier/katalog') ?>" class="nav-link <?= $isActive('supplier/katalog') ?>">
+        <i class="bi bi-box-seam"></i>
         <span>Katalog Produk</span>
       </a>
-
-      <a href="<?= base_url('supplier/pesanan') ?>" class="nav-item <?= $isActive('supplier/pesanan') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      <a href="<?= base_url('supplier/pesanan') ?>" class="nav-link <?= $isActive('supplier/pesanan') ?>">
+        <i class="bi bi-inbox"></i>
         <span>Pesanan Masuk</span>
       </a>
 
     <?php elseif ($role === 'buyer'): ?>
       <div class="nav-section-title">Buyer</div>
 
-      <a href="<?= base_url('buyer/dashboard') ?>" class="nav-item <?= $isActive('buyer/dashboard') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <a href="<?= base_url('buyer/dashboard') ?>" class="nav-link <?= $isActive('buyer/dashboard') ?>">
+        <i class="bi bi-grid-1x2"></i>
         <span>Dashboard Buyer</span>
       </a>
-
-      <a href="<?= base_url('buyer/katalog') ?>" class="nav-item <?= $isActive('buyer/katalog') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <a href="<?= base_url('buyer/katalog') ?>" class="nav-link <?= $isActive('buyer/katalog') ?>">
+        <i class="bi bi-cart3"></i>
         <span>Katalog Hasil Tani</span>
       </a>
-
-      <a href="<?= base_url('buyer/pesanan') ?>" class="nav-item <?= $isActive('buyer/pesanan') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      <a href="<?= base_url('buyer/pesanan') ?>" class="nav-link <?= $isActive('buyer/pesanan') ?>">
+        <i class="bi bi-bag-check"></i>
         <span>Pesanan Saya</span>
       </a>
 
     <?php elseif ($role === 'admin'): ?>
       <div class="nav-section-title">Administrasi</div>
 
-      <a href="<?= base_url('admin/dashboard') ?>" class="nav-item <?= $isActive('admin/dashboard') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <a href="<?= base_url('admin/dashboard') ?>" class="nav-link <?= $isActive('admin/dashboard') ?>">
+        <i class="bi bi-grid-1x2"></i>
         <span>Dashboard Admin</span>
       </a>
-
-      <a href="<?= base_url('admin/users') ?>" class="nav-item <?= $isActive('admin/users') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <a href="<?= base_url('admin/users') ?>" class="nav-link <?= $isActive('admin/users') ?>">
+        <i class="bi bi-people"></i>
         <span>Kelola Pengguna</span>
       </a>
-
-      <a href="<?= base_url('admin/moderasi') ?>" class="nav-item <?= $isActive('admin/moderasi') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <a href="<?= base_url('admin/moderasi') ?>" class="nav-link <?= $isActive('admin/moderasi') ?>">
+        <i class="bi bi-shield-check"></i>
         <span>Moderasi Listing</span>
       </a>
-
-      <a href="<?= base_url('admin/audit') ?>" class="nav-item <?= $isActive('admin/audit') ?>">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <a href="<?= base_url('admin/transaksi') ?>" class="nav-link <?= $isActive('admin/transaksi') ?>">
+        <i class="bi bi-credit-card"></i>
+        <span>Transaksi Saprotan</span>
+      </a>
+      <a href="<?= base_url('admin/audit') ?>" class="nav-link <?= $isActive('admin/audit') ?>">
+        <i class="bi bi-journal-text"></i>
         <span>Audit Log</span>
       </a>
     <?php endif; ?>
 
-    <div class="nav-section-title" style="margin-top: 1rem;">Akun</div>
-    <a href="<?= base_url('profile') ?>" class="nav-item <?= $isActive('profile') ?>">
-      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <div class="nav-section-title mt-3">Akun</div>
+    <a href="<?= base_url('profile') ?>" class="nav-link <?= $isActive('profile') ?>">
+      <i class="bi bi-person-circle"></i>
       <span>Profil Saya</span>
     </a>
-    <a href="<?= base_url('logout') ?>" class="nav-item">
-      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <a href="<?= base_url('logout') ?>" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-right"></i>
       <span>Keluar</span>
     </a>
   </nav>
 
-  <div class="sidebar-footer">
-    <div class="sidebar-user-card">
-      <div class="user-avatar-circle"><?= esc($userInitials) ?></div>
-      <div class="user-text-meta">
-        <div class="user-display-name"><?= esc($userName) ?></div>
-        <div class="user-subrole"><?= esc($roleSubtitles[$role] ?? $role) ?></div>
+  <div class="p-3 border-top bg-light bg-opacity-50">
+    <div class="d-flex align-items-center gap-2">
+      <div class="user-avatar-circle flex-shrink-0"><?= esc($userInitials) ?></div>
+      <div class="min-w-0">
+        <div class="fw-semibold small text-dark text-truncate"><?= esc($userName) ?></div>
+        <div class="text-secondary text-truncate" style="font-size: 0.75rem;"><?= esc($roleSubtitles[$role] ?? $role) ?></div>
       </div>
     </div>
   </div>

@@ -1,31 +1,43 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="stats-grid">
-  <div class="metric-card">
-    <div class="metric-header"><span class="metric-label">Penawaran Hasil Tani Aktif</span></div>
-    <div class="metric-value"><?= esc($activeListings) ?></div>
-    <div class="metric-sub">Siap dipesan di katalog</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Penawaran Hasil Tani Aktif</span>
+        <span class="metric-icon-wrap bg-success-subtle text-success"><i class="bi bi-shop"></i></span>
+      </div>
+      <div class="metric-value"><?= esc($activeListings) ?></div>
+      <div class="metric-sub">Siap dipesan di katalog</div>
+    </div>
   </div>
-  <div class="metric-card">
-    <div class="metric-header"><span class="metric-label">Total Pesanan Saya</span></div>
-    <div class="metric-value"><?= esc($totalOrders) ?></div>
-    <div class="metric-sub">Riwayat pembelian</div>
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Total Pesanan Saya</span>
+        <span class="metric-icon-wrap bg-info-subtle text-info"><i class="bi bi-bag-check"></i></span>
+      </div>
+      <div class="metric-value"><?= esc($totalOrders) ?></div>
+      <div class="metric-sub">Riwayat pembelian</div>
+    </div>
   </div>
 </div>
 
-<div class="card" style="margin-top: 1.5rem;">
-  <div class="card-header">
-    <h3>Pesanan Terbaru Saya</h3>
-    <a href="<?= base_url('buyer/katalog') ?>" class="btn btn-primary btn-sm">Belanja Hasil Tani</a>
+<div class="card border shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+    <h3 class="h6 fw-bold mb-0">Pesanan Terbaru Saya</h3>
+    <a href="<?= base_url('buyer/katalog') ?>" class="btn btn-primary btn-sm">
+      <i class="bi bi-cart3 me-1"></i> Belanja Hasil Tani
+    </a>
   </div>
-  <div class="card-body">
+  <div class="card-body p-0">
     <?php if (empty($recentOrders)): ?>
-      <p style="color: var(--slate-500);">Belum ada pesanan.</p>
+      <p class="text-secondary small p-4 mb-0">Belum ada pesanan.</p>
     <?php else: ?>
       <div class="table-responsive">
-        <table class="data-table">
-          <thead>
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
             <tr>
               <th>No. Pesanan</th>
               <th>Petani Penjual</th>
@@ -39,7 +51,7 @@
                 <td><strong><?= esc($order['order_number']) ?></strong></td>
                 <td><?= esc($order['seller_name']) ?></td>
                 <td>Rp <?= number_format((float) $order['total_amount'], 0, ',', '.') ?></td>
-                <td><span class="badge badge-primary"><?= esc(str_replace('_', ' ', $order['status'])) ?></span></td>
+                <td><span class="badge text-bg-primary"><?= esc(str_replace('_', ' ', $order['status'])) ?></span></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

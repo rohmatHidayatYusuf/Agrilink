@@ -1,21 +1,23 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div style="margin-bottom: 1.25rem;">
-  <a href="<?= base_url('supplier/katalog/tambah') ?>" class="btn btn-primary">+ Tambah Produk Saprotan</a>
+<div class="mb-3">
+  <a href="<?= base_url('supplier/katalog/tambah') ?>" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i> Tambah Produk Saprotan
+  </a>
 </div>
 
-<div class="card">
-  <div class="card-header">
-    <h3>Daftar Produk Saya</h3>
+<div class="card border shadow-sm">
+  <div class="card-header bg-white py-3">
+    <h3 class="h6 fw-bold mb-0">Daftar Produk Saya</h3>
   </div>
-  <div class="card-body">
+  <div class="card-body p-0">
     <?php if (empty($products)): ?>
-      <p style="color: var(--slate-500);">Belum ada produk di katalog Anda.</p>
+      <p class="text-secondary small p-4 mb-0">Belum ada produk di katalog Anda.</p>
     <?php else: ?>
       <div class="table-responsive">
-        <table class="data-table">
-          <thead>
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
             <tr>
               <th>Gambar</th>
               <th>Nama Produk</th>
@@ -40,36 +42,37 @@
                     <img
                       src="<?= esc($imgUrl) ?>"
                       alt="<?= esc($prod['name']) ?>"
-                      style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--slate-200); display: block;"
+                      class="rounded border object-fit-cover"
+                      style="width: 48px; height: 48px;"
                     >
                   <?php else: ?>
-                    <span class="badge badge-neutral">Belum ada</span>
+                    <span class="badge text-bg-secondary">Belum ada</span>
                   <?php endif; ?>
                 </td>
                 <td><strong><?= esc($prod['name']) ?></strong></td>
-                <td><?= esc($prod['category']) ?></td>
+                <td><span class="badge text-bg-light border"><?= esc($prod['category']) ?></span></td>
                 <td>
-                  <input type="number" step="100" min="100" name="price" form="<?= $formId ?>" class="form-control" value="<?= esc($prod['price']) ?>" style="width: 120px;">
+                  <input type="number" step="100" min="100" name="price" form="<?= $formId ?>" class="form-control form-control-sm" value="<?= esc($prod['price']) ?>" style="width: 120px;">
                 </td>
                 <td>
-                  <div style="display: flex; align-items: center; gap: 0.35rem;">
-                    <input type="number" step="0.01" min="0" name="stock" form="<?= $formId ?>" class="form-control" value="<?= esc($prod['stock']) ?>" style="width: 90px;">
-                    <span><?= esc($prod['unit']) ?></span>
+                  <div class="d-flex align-items-center gap-1">
+                    <input type="number" step="0.01" min="0" name="stock" form="<?= $formId ?>" class="form-control form-control-sm" value="<?= esc($prod['stock']) ?>" style="width: 85px;">
+                    <span class="small text-secondary"><?= esc($prod['unit']) ?></span>
                   </div>
                 </td>
                 <td>
-                  <select name="status" form="<?= $formId ?>" class="form-control" style="width: 110px;">
+                  <select name="status" form="<?= $formId ?>" class="form-select form-select-sm" style="width: 110px;">
                     <option value="active" <?= $prod['status'] === 'active' ? 'selected' : '' ?>>Active</option>
                     <option value="inactive" <?= $prod['status'] === 'inactive' ? 'selected' : '' ?>>Inactive</option>
                   </select>
                 </td>
                 <td>
-                  <input type="file" name="image" form="<?= $formId ?>" class="form-control" accept="image/png,image/jpeg,image/webp" style="width: 170px; font-size: 0.75rem; padding: 0.25rem;">
+                  <input type="file" name="image" form="<?= $formId ?>" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp" style="width: 175px;">
                 </td>
                 <td>
                   <form id="<?= $formId ?>" action="<?= base_url('supplier/katalog/update/' . $prod['id']) ?>" method="post" enctype="multipart/form-data">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
                   </form>
                 </td>
               </tr>
@@ -80,5 +83,4 @@
     <?php endif; ?>
   </div>
 </div>
-
 <?= $this->endSection() ?>

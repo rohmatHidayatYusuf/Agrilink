@@ -5,98 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Masuk — AgriLink</title>
   <meta name="description" content="Masuk ke platform terintegrasi pengelolaan usaha pertanian AgriLink.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
-  <style>
-    .auth-page-wrapper {
-      min-height: 100vh;
-      width: 100vw;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--slate-50);
-      padding: 1.5rem;
-    }
-    .auth-card {
-      background: #ffffff;
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-xl);
-      max-width: 460px;
-      width: 100%;
-      padding: 2.25rem 2rem;
-      box-shadow: var(--shadow-lg);
-    }
-    .auth-header {
-      text-align: center;
-      margin-bottom: 1.5rem;
-    }
-    .auth-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-    .role-selection-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .role-select-card {
-      border: 1px solid var(--slate-200);
-      border-radius: var(--radius-md);
-      padding: 0.75rem;
-      text-align: center;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--slate-700);
-      transition: all var(--transition-fast);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .role-select-card:hover {
-      border-color: var(--primary-600);
-      background: var(--primary-50);
-      color: var(--primary-800);
-    }
-  </style>
 </head>
-<body>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100 p-3">
 
-  <div class="auth-page-wrapper">
-    <div class="auth-card">
-      <div class="auth-header">
-        <div class="auth-logo">
-          <div class="brand-icon">
-            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/><path d="M12 18V8"/><path d="M12 12c-2.5-2.5-4-1-5 1"/><path d="M12 9c2.5-2.5 4-1 5 1"/></svg>
-          </div>
-          <span class="brand-title">Agri<span>Link</span></span>
+  <div class="card shadow-sm border rounded-4 w-100" style="max-width: 440px;">
+    <div class="card-body p-4 p-sm-5">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center gap-2 mb-3">
+          <span class="brand-icon"><i class="bi bi-flower1"></i></span>
+          <span class="fw-bold fs-4 text-dark">Agri<span class="text-primary">Link</span></span>
         </div>
-        <h2 style="font-size: 1.25rem; color: var(--slate-900); margin-bottom: 0.25rem;">Masuk ke Sistem AgriLink</h2>
-        <p style="font-size: 0.82rem; color: var(--slate-500);">Masuk dengan akun Anda atau pilih peran demo di bawah.</p>
+        <h1 class="h5 fw-bold text-dark mb-1">Masuk ke Sistem AgriLink</h1>
+        <p class="small text-secondary mb-0">Masuk dengan akun Anda untuk mengelola usaha tani.</p>
       </div>
 
       <?= view('partials/alerts') ?>
 
-      <form action="<?= base_url('login') ?>" method="post" style="margin-bottom: 1.5rem;">
+      <form action="<?= base_url('login') ?>" method="post" class="mb-4">
         <?= csrf_field() ?>
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label" for="identity">Email atau Username</label>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="identity">Email atau Username</label>
           <input type="text" id="identity" name="identity" class="form-control" value="<?= old('identity') ?>" placeholder="contoh: petani@agrilink.id" required>
         </div>
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="password">Kata Sandi</label>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="password">Kata Sandi</label>
           <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Masuk</button>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+        </button>
       </form>
 
-      <div style="text-align: center; font-size: 0.82rem; color: var(--slate-500);">
-        Belum punya akun? <a href="<?= base_url('register') ?>" style="color: var(--primary-600); font-weight: 600; text-decoration: none;">Daftar Sekarang</a>
+      <div class="text-center small text-secondary">
+        Belum punya akun? <a href="<?= base_url('register') ?>" class="text-primary fw-semibold text-decoration-none">Daftar Sekarang</a>
       </div>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

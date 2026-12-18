@@ -2,69 +2,76 @@
 
 <?= $this->section('content') ?>
 <!-- EST-06: Perbandingan Estimasi vs Pengeluaran Aktual -->
-<div class="stats-grid" style="margin-bottom: 1.5rem;">
-  <div class="metric-card">
-    <div class="metric-header">
-      <span class="metric-label">Total Riwayat Estimasi</span>
-      <span class="tag-estimate">ESTIMASI</span>
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Total Riwayat Estimasi</span>
+        <span class="tag-estimate">ESTIMASI</span>
+      </div>
+      <?php
+        $totalAllEstimates = array_sum(array_map(static fn ($e) => (float) $e['total_estimated_cost'], $estimates));
+      ?>
+      <div class="metric-value">Rp <?= number_format($totalAllEstimates, 0, ',', '.') ?></div>
+      <div class="metric-sub"><?= count($estimates) ?> dokumen estimasi tersimpan</div>
     </div>
-    <?php
-      $totalAllEstimates = array_sum(array_map(static fn ($e) => (float) $e['total_estimated_cost'], $estimates));
-    ?>
-    <div class="metric-value">Rp <?= number_format($totalAllEstimates, 0, ',', '.') ?></div>
-    <div class="metric-sub"><?= count($estimates) ?> dokumen estimasi tersimpan</div>
   </div>
 
-  <div class="metric-card">
-    <div class="metric-header">
-      <span class="metric-label">Pengeluaran Aktual Saprotan</span>
-      <span class="badge badge-success">AKTUAL</span>
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Pengeluaran Aktual Saprotan</span>
+        <span class="badge text-bg-success">AKTUAL</span>
+      </div>
+      <div class="metric-value">Rp <?= number_format((float) $actualSpending, 0, ',', '.') ?></div>
+      <div class="metric-sub">Berdasarkan pesanan saprotan aktif/selesai</div>
     </div>
-    <div class="metric-value">Rp <?= number_format((float) $actualSpending, 0, ',', '.') ?></div>
-    <div class="metric-sub">Berdasarkan pesanan saprotan aktif/selesai</div>
   </div>
 </div>
 
-<div style="margin-bottom: 1.25rem;">
-  <button type="button" class="btn btn-primary" data-modal-open="modalTambahEstimasi">+ Buat Estimasi Modal Baru</button>
+<div class="mb-3">
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahEstimasi">
+    <i class="bi bi-plus-lg me-1"></i> Buat Estimasi Modal Baru
+  </button>
 </div>
 
 <?php if (empty($estimates)): ?>
-  <div class="card">
+  <div class="card border shadow-sm">
     <div class="card-body">
-      <p style="color: var(--slate-500);">Belum ada estimasi modal. Buat estimasi dari rencana penanaman Anda.</p>
+      <p class="text-secondary small mb-0">Belum ada estimasi modal. Buat estimasi dari rencana penanaman Anda.</p>
     </div>
   </div>
 <?php else: ?>
   <?php foreach ($estimates as $est): ?>
     <?php $isDraft = ($est['status'] === 'draft'); ?>
-    <div class="card" style="margin-bottom: 1.25rem;">
-      <div class="card-header">
-        <div style="margin-bottom: 1rem;">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <h3 style="margin: 0;"><?= esc($est['farm_name']) ?> — <?= esc($est['commodity']) ?></h3>
-          </div>
-          <span style="font-size: 0.8rem; color: var(--slate-500);"><?= esc($est['notes'] ?: 'Tanpa catatan') ?></span>
+    <div class="card border shadow-sm mb-4">
+      <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h3 class="h6 fw-bold mb-1"><?= esc($est['farm_name']) ?> — <?= esc($est['commodity']) ?></h3>
+          <span class="small text-secondary"><?= esc($est['notes'] ?: 'Tanpa catatan') ?></span>
         </div>
-        <div style="text-align: left; display: flex; align-items: center; gap: 1rem;">
+        <div class="d-flex align-items-center gap-3">
           <div>
-            <div style="font-size: 0.75rem; color: var(--slate-500);">Total Estimasi Modal</div>
-            <div style="font-size: 1.15rem; font-weight: 700; color: var(--primary-700);">
+            <div class="text-secondary" style="font-size: 0.75rem;">Total Estimasi Modal</div>
+            <div class="fs-5 fw-bold text-primary">
               Rp <?= number_format((float) $est['total_estimated_cost'], 0, ',', '.') ?>
             </div>
           </div>
           <?php if ($isDraft): ?>
             <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/finalize') ?>" method="post">
               <?= csrf_field() ?>
-              <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Kunci estimasi ini? Setelah dikunci tidak dapat diubah lagi.')">Kunci Estimasi</button>
+              <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Kunci estimasi ini? Setelah dikunci tidak dapat diubah lagi.')">
+                <i class="bi bi-lock me-1"></i> Kunci Estimasi
+              </button>
             </form>
           <?php endif; ?>
         </div>
       </div>
+
       <div class="card-body">
-        <div class="table-responsive" style="margin-bottom: 1rem;">
-          <table class="data-table">
-            <thead>
+        <div class="table-responsive mb-3">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
               <tr>
                 <th>Kebutuhan</th>
                 <th>Kategori</th>
@@ -83,47 +90,47 @@
               <?php foreach ($est['items'] as $item): ?>
                 <tr>
                   <td><strong><?= esc($item['item_name']) ?></strong></td>
-                  <td><span class="badge badge-secondary"><?= esc($item['category']) ?></span></td>
+                  <td><span class="badge text-bg-secondary"><?= esc($item['category']) ?></span></td>
                   <td><?= esc($item['quantity']) ?> <?= esc($item['unit']) ?></td>
                   <td>Rp <?= number_format((float) $item['estimated_unit_price'], 0, ',', '.') ?></td>
                   <td><strong>Rp <?= number_format((float) $item['subtotal'], 0, ',', '.') ?></strong></td>
                   <td>
                     <?php if (! empty($item['product_id']) && ! empty($item['linked_product_name'])): ?>
-                      <a href="<?= base_url('petani/saprotan?q=' . urlencode($item['linked_product_name'])) ?>" class="badge badge-info" style="text-decoration: none;">
+                      <a href="<?= base_url('petani/saprotan?q=' . urlencode($item['linked_product_name'])) ?>" class="badge text-bg-info text-decoration-none">
                         <?= esc($item['linked_product_name']) ?>
                       </a>
                     <?php else: ?>
-                      <span style="font-size: 0.8rem; color: var(--slate-400);">Manual</span>
+                      <span class="small text-secondary">Manual</span>
                     <?php endif; ?>
                   </td>
                   <?php if (! $isDraft): ?>
                     <td>
                       <?php if (! empty($item['purchased'])): ?>
-                        <span class="badge badge-success">
+                        <span class="badge text-bg-success">
                           <?= esc($item['purchased']['total_qty']) ?> <?= esc($item['purchased']['unit']) ?>
                           (Rp <?= number_format((float) $item['purchased']['total_spent'], 0, ',', '.') ?>)
                         </span>
                       <?php else: ?>
-                        <span style="font-size: 0.8rem; color: var(--slate-400);">-</span>
+                        <span class="small text-secondary">-</span>
                       <?php endif; ?>
                     </td>
                     <td>
                       <?php if (empty($item['product_id'])): ?>
-                        <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/actual') ?>" method="post" style="display: flex; gap: 0.35rem; align-items: center;">
+                        <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/actual') ?>" method="post" class="d-flex gap-1 align-items-center">
                           <?= csrf_field() ?>
-                          <input type="number" step="100" min="0" name="actual_cost" class="form-control" style="width: 120px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" placeholder="Rp aktual" value="<?= esc($item['actual_cost'] ?? '') ?>">
-                          <button type="submit" class="btn btn-outline btn-sm">Simpan</button>
+                          <input type="number" step="100" min="0" name="actual_cost" class="form-control form-control-sm" style="width: 120px;" placeholder="Rp aktual" value="<?= esc($item['actual_cost'] ?? '') ?>">
+                          <button type="submit" class="btn btn-outline-primary btn-sm">Simpan</button>
                         </form>
                       <?php else: ?>
-                        <span style="font-size: 0.8rem; color: var(--slate-400);">Otomatis dari Marketplace</span>
+                        <span class="small text-secondary">Otomatis dari Marketplace</span>
                       <?php endif; ?>
                     </td>
                   <?php endif; ?>
                   <?php if ($isDraft): ?>
                     <td>
-                      <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/delete') ?>" method="post" style="display:inline;">
+                      <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item/' . $item['id'] . '/delete') ?>" method="post" class="d-inline">
                         <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Hapus item ini?')">Hapus</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Hapus item ini?')">Hapus</button>
                       </form>
                     </td>
                   <?php endif; ?>
@@ -134,11 +141,11 @@
         </div>
 
         <?php if ($isDraft): ?>
-          <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item') ?>" method="post" class="est-add-item-form" style="display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 0.8fr 0.8fr 1.2fr auto; gap: 0.5rem; align-items: end;">
+          <form action="<?= base_url('petani/estimasi/' . $est['id'] . '/item') ?>" method="post" class="est-add-item-form row g-2 align-items-end pt-3 border-top">
             <?= csrf_field() ?>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Hubungkan Produk (Opsional)</label>
-              <select name="product_id" class="form-control est-product-select">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Hubungkan Produk (Opsional)</label>
+              <select name="product_id" class="form-select form-select-sm est-product-select">
                 <option value="">-- Input Manual --</option>
                 <?php foreach ($marketplaceProducts as $mp): ?>
                   <option value="<?= esc($mp['id']) ?>"
@@ -151,32 +158,34 @@
                 <?php endforeach; ?>
               </select>
             </div>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Nama Item</label>
-              <input type="text" name="item_name" class="form-control est-item-name" placeholder="Nama kebutuhan" required>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Nama Item</label>
+              <input type="text" name="item_name" class="form-control form-control-sm est-item-name" placeholder="Nama kebutuhan" required>
             </div>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Kategori</label>
-              <select name="category" class="form-control est-item-category">
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold mb-1">Kategori</label>
+              <select name="category" class="form-select form-select-sm est-item-category">
                 <option value="Benih">Benih</option>
                 <option value="Pupuk">Pupuk</option>
                 <option value="Pestisida">Pestisida</option>
                 <option value="Alat">Alat</option>
               </select>
             </div>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Jumlah</label>
-              <input type="number" step="0.01" min="0.01" name="quantity" class="form-control" required>
+            <div class="col-6 col-md-1">
+              <label class="form-label small fw-semibold mb-1">Jumlah</label>
+              <input type="number" step="0.01" min="0.01" name="quantity" class="form-control form-control-sm" required>
             </div>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Satuan</label>
-              <input type="text" name="unit" class="form-control est-item-unit" value="kg" required>
+            <div class="col-4 col-md-1">
+              <label class="form-label small fw-semibold mb-1">Satuan</label>
+              <input type="text" name="unit" class="form-control form-control-sm est-item-unit" value="kg" required>
             </div>
-            <div>
-              <label class="form-label" style="font-size: 0.75rem;">Harga Satuan (Rp)</label>
-              <input type="number" step="100" min="0" name="estimated_unit_price" class="form-control est-item-price" required>
+            <div class="col-5 col-md-1">
+              <label class="form-label small fw-semibold mb-1">Harga (Rp)</label>
+              <input type="number" step="100" min="0" name="estimated_unit_price" class="form-control form-control-sm est-item-price" required>
             </div>
-            <button type="submit" class="btn btn-outline btn-sm">+ Tambah</button>
+            <div class="col-3 col-md-1">
+              <button type="submit" class="btn btn-outline-primary btn-sm w-100">+ Tambah</button>
+            </div>
           </form>
         <?php endif; ?>
       </div>
@@ -184,77 +193,79 @@
   <?php endforeach; ?>
 <?php endif; ?>
 
-<div class="modal-overlay" id="modalTambahEstimasi">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>Buat Estimasi Modal</h3>
-      <button type="button" class="modal-close" data-modal-close>&times;</button>
-    </div>
-    <form action="<?= base_url('petani/estimasi/store') ?>" method="post" class="est-add-item-form">
-      <?= csrf_field() ?>
-      <div class="modal-body">
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label">Rencana Penanaman</label>
-          <select name="farm_plan_id" class="form-control" required>
-            <?php foreach ($plans as $plan): ?>
-              <option value="<?= esc($plan['id']) ?>"><?= esc($plan['farm_name']) ?> — <?= esc($plan['commodity']) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label">Hubungkan Produk Marketplace (Opsional)</label>
-          <select name="product_id" class="form-control est-product-select">
-            <option value="">-- Input Manual --</option>
-            <?php foreach ($marketplaceProducts as $mp): ?>
-              <option value="<?= esc($mp['id']) ?>"
-                      data-name="<?= esc($mp['name']) ?>"
-                      data-category="<?= esc($mp['category']) ?>"
-                      data-unit="<?= esc($mp['unit']) ?>"
-                      data-price="<?= esc($mp['price']) ?>">
-                <?= esc($mp['name']) ?> (Rp <?= number_format((float) $mp['price'], 0, ',', '.') ?>/<?= esc($mp['unit']) ?>)
-              </option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label class="form-label">Item Kebutuhan Pertama</label>
-          <input type="text" name="item_name" class="form-control est-item-name" placeholder="contoh: Benih Padi Unggul" required>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
-          <div class="form-group">
-            <label class="form-label">Kategori</label>
-            <select name="category" class="form-control est-item-category">
-              <option value="Benih">Benih</option>
-              <option value="Pupuk">Pupuk</option>
-              <option value="Pestisida">Pestisida</option>
-              <option value="Alat">Alat</option>
+<div class="modal fade" id="modalTambahEstimasi" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title h6 fw-bold">Buat Estimasi Modal</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form action="<?= base_url('petani/estimasi/store') ?>" method="post" class="est-add-item-form">
+        <?= csrf_field() ?>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Rencana Penanaman</label>
+            <select name="farm_plan_id" class="form-select" required>
+              <?php foreach ($plans as $plan): ?>
+                <option value="<?= esc($plan['id']) ?>"><?= esc($plan['farm_name']) ?> — <?= esc($plan['commodity']) ?></option>
+              <?php endforeach; ?>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Satuan</label>
-            <input type="text" name="unit" class="form-control est-item-unit" value="kg" required>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Hubungkan Produk Marketplace (Opsional)</label>
+            <select name="product_id" class="form-select est-product-select">
+              <option value="">-- Input Manual --</option>
+              <?php foreach ($marketplaceProducts as $mp): ?>
+                <option value="<?= esc($mp['id']) ?>"
+                        data-name="<?= esc($mp['name']) ?>"
+                        data-category="<?= esc($mp['category']) ?>"
+                        data-unit="<?= esc($mp['unit']) ?>"
+                        data-price="<?= esc($mp['price']) ?>">
+                  <?= esc($mp['name']) ?> (Rp <?= number_format((float) $mp['price'], 0, ',', '.') ?>/<?= esc($mp['unit']) ?>)
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Item Kebutuhan Pertama</label>
+            <input type="text" name="item_name" class="form-control est-item-name" placeholder="contoh: Benih Padi Unggul" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Kategori</label>
+              <select name="category" class="form-select est-item-category">
+                <option value="Benih">Benih</option>
+                <option value="Pupuk">Pupuk</option>
+                <option value="Pestisida">Pestisida</option>
+                <option value="Alat">Alat</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Satuan</label>
+              <input type="text" name="unit" class="form-control est-item-unit" value="kg" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Jumlah</label>
+              <input type="number" step="0.01" min="0.01" name="quantity" class="form-control" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Harga Satuan (Rp)</label>
+              <input type="number" step="100" min="0" name="estimated_unit_price" class="form-control est-item-price" required>
+            </div>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Catatan (opsional)</label>
+            <input type="text" name="notes" class="form-control">
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
-          <div class="form-group">
-            <label class="form-label">Jumlah</label>
-            <input type="number" step="0.01" min="0.01" name="quantity" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Harga Satuan (Rp)</label>
-            <input type="number" step="100" min="0" name="estimated_unit_price" class="form-control est-item-price" required>
-          </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Estimasi (Draft)</button>
         </div>
-        <div class="form-group">
-          <label class="form-label">Catatan (opsional)</label>
-          <input type="text" name="notes" class="form-control">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" data-modal-close>Batal</button>
-        <button type="submit" class="btn btn-primary">Simpan Estimasi (Draft)</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </div>
 <?= $this->endSection() ?>

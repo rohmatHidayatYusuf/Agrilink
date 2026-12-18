@@ -1,9 +1,5 @@
 <?= $this->extend('layouts/main') ?>
 
-<?= $this->section('styles') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/saprotan-marketplace.css') ?>">
-<?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 <?php
 $q           = $q ?? '';
@@ -14,145 +10,130 @@ $commodities = $commodities ?? [];
 $cartCount   = (int) ($cartCount ?? 0);
 ?>
 
-<div class="sp-shell">
-  <header class="sp-header">
-    <div class="sp-header-utility">
-      <div class="sp-container sp-utility-inner">
-        <span>Hasil Panen Segar Langsung dari Petani Terverifikasi</span>
-        <div class="sp-utility-links">
-          <a href="<?= base_url('buyer/pesanan') ?>">Pesanan Saya</a>
-          <a href="<?= base_url('profile') ?>">Profil</a>
-          <a href="<?= base_url('logout') ?>">Keluar</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="sp-container sp-header-main">
-      <div class="sp-brand-wrap">
-        <button type="button" id="sidebarToggleBtn" class="sp-mobile-menu-btn" aria-label="Buka Menu Navigasi">
-          <svg viewBox="0 0 24 24" class="sp-icon" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-
-        <a href="<?= base_url('buyer/katalog') ?>" class="sp-brand">
-          <div class="sp-brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="sp-icon">
-              <path d="M12 22V9"></path>
-              <path d="M12 10c0-5 4-7 8-7 0 4-2 8-8 7z"></path>
-              <path d="M12 14c0-5-4-7-8-7 0 4 2 8 8 7z"></path>
-            </svg>
-          </div>
-          <div class="sp-brand-text">
-            <strong>Katalog Hasil Tani</strong>
-            <span>AgriLink Marketplace</span>
-          </div>
-        </a>
+<!-- Marketplace Top Banner & Search -->
+<div class="card border-0 shadow-sm mb-4 bg-primary text-white overflow-hidden">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="small text-white-50 mb-1">Hasil Panen Segar Langsung dari Petani Terverifikasi</div>
+        <h2 class="h5 fw-bold text-white mb-0">Katalog Hasil Tani AgriLink</h2>
       </div>
 
-      <form action="<?= base_url('buyer/katalog') ?>" method="get" class="sp-search-form" style="flex:1;max-width:560px;">
+      <form action="<?= base_url('buyer/katalog') ?>" method="get" class="flex-grow-1" style="max-width: 480px;">
         <input type="hidden" name="commodity" value="<?= esc($commodity) ?>">
         <input type="hidden" name="sort" value="<?= esc($sort) ?>">
-        <div class="sp-search-wrap" style="background:#fff;display:flex;align-items:center;padding:3px;border-radius:8px;width:100%;">
+        <div class="input-group">
           <input
             type="text"
             name="q"
-            class="sp-search-input"
-            style="background:#fff;color:#111827;flex:1;min-width:0;border:none;outline:none;padding:8px 12px;"
+            class="form-control border-0"
             placeholder="Cari komoditas, judul penawaran, atau petani..."
             value="<?= esc($q) ?>"
           >
-          <button type="submit" class="sp-search-btn" aria-label="Cari" style="flex-shrink:0;">Cari</button>
+          <button type="submit" class="btn btn-light text-primary fw-semibold" aria-label="Cari">
+            <i class="bi bi-search"></i>
+          </button>
         </div>
       </form>
 
-      <a href="<?= base_url('buyer/keranjang') ?>" class="sp-cart-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.16);position:static;">
+      <a href="<?= base_url('buyer/keranjang') ?>" class="btn btn-light text-primary fw-semibold d-inline-flex align-items-center gap-2">
+        <i class="bi bi-cart3"></i>
         <span>Keranjang</span>
-        <span class="sp-cart-badge" style="position:static;background:#fff;color:#15803d;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;"><?= $cartCount ?></span>
+        <span class="badge text-bg-primary rounded-pill"><?= $cartCount ?></span>
       </a>
     </div>
-  </header>
+  </div>
+</div>
 
-  <main class="sp-main">
-
-
-    <!-- Filter & Sort Bar -->
-    <form action="<?= base_url('buyer/katalog') ?>" method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin-bottom:16px;">
-      <input type="hidden" name="q" value="<?= esc($q) ?>">
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-        <label style="font-size:13px;font-weight:600;color:#374151;">Komoditas:</label>
-        <select name="commodity" class="form-control" style="width:auto;min-width:160px;" onchange="this.form.submit()">
+<!-- Filter & Sort Bar -->
+<form action="<?= base_url('buyer/katalog') ?>" method="get" class="card border shadow-sm mb-4">
+  <div class="card-body py-2 px-3 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+    <input type="hidden" name="q" value="<?= esc($q) ?>">
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <label class="small fw-semibold text-secondary mb-0">Komoditas:</label>
+        <select name="commodity" class="form-select form-select-sm" style="min-width: 160px;" onchange="this.form.submit()">
           <option value="">Semua Komoditas</option>
           <?php foreach ($commodities as $c): ?>
             <option value="<?= esc($c) ?>" <?= $commodity === $c ? 'selected' : '' ?>><?= esc($c) ?></option>
           <?php endforeach; ?>
         </select>
+      </div>
 
-        <label style="font-size:13px;font-weight:600;color:#374151;margin-left:8px;">Urutkan:</label>
-        <select name="sort" class="form-control" style="width:auto;min-width:160px;" onchange="this.form.submit()">
+      <div class="d-flex align-items-center gap-2">
+        <label class="small fw-semibold text-secondary mb-0">Urutkan:</label>
+        <select name="sort" class="form-select form-select-sm" style="min-width: 160px;" onchange="this.form.submit()">
           <option value="terbaru" <?= $sort === 'terbaru' ? 'selected' : '' ?>>Produk Terbaru</option>
           <option value="termurah" <?= $sort === 'termurah' ? 'selected' : '' ?>>Harga Termurah</option>
           <option value="termahal" <?= $sort === 'termahal' ? 'selected' : '' ?>>Harga Termahal</option>
         </select>
       </div>
+    </div>
 
-      <?php if ($q !== '' || $commodity !== '' || $sort !== 'terbaru'): ?>
-        <a href="<?= base_url('buyer/katalog') ?>" class="btn btn-secondary btn-sm">Reset Filter</a>
-      <?php endif; ?>
-    </form>
+    <?php if ($q !== '' || $commodity !== '' || $sort !== 'terbaru'): ?>
+      <a href="<?= base_url('buyer/katalog') ?>" class="btn btn-outline-secondary btn-sm">Reset Filter</a>
+    <?php endif; ?>
+  </div>
+</form>
 
-    <?php if (empty($listings)): ?>
-      <div class="sp-empty">
-        <p>Belum ada hasil panen yang sesuai dengan pencarian Anda.</p>
-      </div>
-    <?php else: ?>
-      <div class="sp-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:16px;">
-        <?php foreach ($listings as $item): ?>
-          <?php
-            $img = trim((string) ($item['image_path'] ?? ''));
-            $imgUrl = $img !== '' ? (str_starts_with($img, 'http') ? $img : base_url($img)) : '';
-          ?>
-          <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" class="sp-card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;">
-            <div class="sp-card-media">
-              <?php if ($imgUrl !== ''): ?>
-                <img src="<?= esc($imgUrl) ?>" alt="<?= esc($item['title']) ?>" loading="lazy">
-              <?php else: ?>
-                <div class="sp-card-placeholder">
-                  <span><?= esc(mb_strtoupper(mb_substr($item['commodity'] ?? 'P', 0, 2))) ?></span>
-                </div>
-              <?php endif; ?>
-              <span class="sp-cat-badge"><?= esc($item['commodity']) ?></span>
-            </div>
-
-            <div class="sp-card-body">
-              <h3 class="sp-card-title"><?= esc($item['title']) ?></h3>
-              <div class="sp-card-supplier">Petani: <?= esc($item['seller_name']) ?></div>
-              <?php if (! empty($item['location'])): ?>
-                <div class="sp-card-supplier" style="font-size:11px;">Lokasi: <?= esc($item['location']) ?></div>
-              <?php endif; ?>
-
-              <div class="sp-card-price">
-                Rp <?= number_format((float) $item['price_per_unit'], 0, ',', '.') ?>
-                <span class="sp-card-unit">/ <?= esc($item['unit']) ?></span>
+<?php if (empty($listings)): ?>
+  <div class="card border shadow-sm">
+    <div class="card-body text-center py-5 text-secondary">
+      <i class="bi bi-search fs-1 d-block mb-2 opacity-50"></i>
+      <p class="mb-0">Belum ada hasil panen yang sesuai dengan pencarian Anda.</p>
+    </div>
+  </div>
+<?php else: ?>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3">
+    <?php foreach ($listings as $item): ?>
+      <?php
+        $img = trim((string) ($item['image_path'] ?? ''));
+        $imgUrl = $img !== '' ? (str_starts_with($img, 'http') ? $img : base_url($img)) : '';
+      ?>
+      <div class="col">
+        <a href="<?= base_url('buyer/katalog/' . $item['id']) ?>" class="card h-100 border shadow-sm text-decoration-none text-body overflow-hidden">
+          <div class="position-relative bg-light" style="height: 180px;">
+            <?php if ($imgUrl !== ''): ?>
+              <img src="<?= esc($imgUrl) ?>" alt="<?= esc($item['title']) ?>" class="w-100 h-100 object-fit-cover" loading="lazy">
+            <?php else: ?>
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-success-subtle text-success fw-bold fs-2">
+                <?= esc(mb_strtoupper(mb_substr($item['commodity'] ?? 'P', 0, 2))) ?>
               </div>
+            <?php endif; ?>
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-2"><?= esc($item['commodity']) ?></span>
+          </div>
 
-              <div class="sp-card-meta">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h6 fw-bold text-dark mb-1 text-truncate"><?= esc($item['title']) ?></h3>
+            <div class="small text-secondary mb-1">
+              <i class="bi bi-person me-1"></i><?= esc($item['seller_name']) ?>
+            </div>
+            <?php if (! empty($item['location'])): ?>
+              <div class="text-secondary mb-2" style="font-size: 0.75rem;">
+                <i class="bi bi-geo-alt me-1"></i><?= esc($item['location']) ?>
+              </div>
+            <?php endif; ?>
+
+            <div class="mt-auto pt-2 border-top">
+              <div class="fs-5 fw-bold text-primary">
+                Rp <?= number_format((float) $item['price_per_unit'], 0, ',', '.') ?>
+                <span class="small fw-normal text-secondary">/ <?= esc($item['unit']) ?></span>
+              </div>
+              <div class="d-flex justify-content-between text-secondary mt-1" style="font-size: 0.75rem;">
                 <span>Stok: <strong><?= number_format((float) $item['quantity_available'], 2, ',', '.') ?> <?= esc($item['unit']) ?></strong></span>
                 <span>Min: <?= number_format((float) $item['min_order'], 2, ',', '.') ?></span>
               </div>
             </div>
-          </a>
-        <?php endforeach; ?>
+          </div>
+        </a>
       </div>
+    <?php endforeach; ?>
+  </div>
 
-      <?php if (isset($pager)): ?>
-        <div style="margin-top:20px;display:flex;justify-content:center;">
-          <?= $pager->links('katalog') ?>
-        </div>
-      <?php endif; ?>
-    <?php endif; ?>
-  </main>
-</div>
+  <?php if (isset($pager)): ?>
+    <div class="mt-4 d-flex justify-content-center">
+      <?= $pager->links('katalog') ?>
+    </div>
+  <?php endif; ?>
+<?php endif; ?>
 <?= $this->endSection() ?>

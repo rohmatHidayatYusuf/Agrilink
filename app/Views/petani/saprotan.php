@@ -56,12 +56,8 @@ $payloadJson = json_encode([
 
     <div class="sp-container sp-header-main">
       <div class="sp-brand-wrap">
-        <button type="button" id="sidebarToggleBtn" class="sp-mobile-menu-btn" aria-label="Buka Menu Navigasi">
-          <svg viewBox="0 0 24 24" class="sp-icon" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
+        <button type="button" id="sidebarToggleBtn" class="sp-mobile-menu-btn" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Buka Menu Navigasi">
+          <i class="bi bi-list fs-4"></i>
         </button>
 
         <a href="<?= base_url('petani/saprotan') ?>" class="sp-brand">
@@ -167,18 +163,20 @@ $payloadJson = json_encode([
 </div>
 
 <!-- Cart Modal -->
-<div class="modal-overlay" id="modalKeranjangSaprotan">
-  <div class="modal-content sp-cart-modal-content">
-    <div class="modal-header">
-      <h3 class="modal-title">Keranjang Saprotan</h3>
-      <button type="button" class="modal-close" data-modal-close aria-label="Tutup Keranjang">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="sp-cart-list" id="cartItemsContainer"></div>
-    </div>
-    <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-      <button type="button" class="btn btn-secondary" data-modal-close>Tutup</button>
-      <button type="button" class="btn btn-primary" id="cartCheckoutBtn" style="background:#15803d;border-color:#15803d;">Checkout Sekarang</button>
+<div class="modal fade" id="modalKeranjangSaprotan" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title h6 fw-bold">Keranjang Saprotan</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup Keranjang"></button>
+      </div>
+      <div class="modal-body">
+        <div class="sp-cart-list" id="cartItemsContainer"></div>
+      </div>
+      <div class="modal-footer d-flex justify-content-between align-items-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+        <button type="button" class="btn btn-primary" id="cartCheckoutBtn">Checkout Sekarang</button>
+      </div>
     </div>
   </div>
 </div>

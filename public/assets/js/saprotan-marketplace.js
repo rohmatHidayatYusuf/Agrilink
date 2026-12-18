@@ -524,7 +524,9 @@ document.addEventListener('DOMContentLoaded', () => {
     cartItemsWrap.querySelectorAll('[data-cart-detail]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pid = btn.getAttribute('data-cart-detail');
-        if (cartModal) cartModal.classList.remove('active');
+        if (cartModal && typeof bootstrap !== 'undefined') {
+          bootstrap.Modal.getOrCreateInstance(cartModal).hide();
+        }
         if (productMap.has(String(pid))) {
           openProductDetail(pid, true);
         } else {
@@ -582,7 +584,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cartOpenBtn && cartModal) {
     cartOpenBtn.addEventListener('click', () => {
       renderCartItems();
-      cartModal.classList.add('active');
+      if (typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(cartModal).show();
+      }
     });
   }
 
